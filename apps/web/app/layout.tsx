@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { NexoraHead } from "../components/nexora/NexoraChrome";
 import { brand } from "../lib/brand";
 import "./globals.css";
 
@@ -45,10 +46,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // `dynamic`: every page is rendered per request so Clerk's scripts get the CSP nonce from proxy.ts.
     <ClerkProvider dynamic localization={clerkLocalization}>
-      <html
-        lang="en"
-        className="h-full antialiased"
-      >
+      {/* The NEXORA theme script sets data-nx-theme on <html> before React hydrates. */}
+      <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+        <head>
+          <NexoraHead />
+        </head>
         <body className="min-h-full flex flex-col bg-background text-foreground">
           {children}
         </body>

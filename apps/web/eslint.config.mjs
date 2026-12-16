@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // A copy of the NEXORA chrome build (components/nexora/NexoraChrome.tsx), not our source.
+    "public/nexora-chrome/**",
   ]),
 ]);
 

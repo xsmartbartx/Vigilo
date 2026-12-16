@@ -30,7 +30,7 @@
   --nx-ease: cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-nx-theme]) {
   --nx-bg: #09090b;
   --nx-surface: #18181b;
   --nx-border: #27272a;
@@ -47,7 +47,8 @@
   --nx-warning: #facc15;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-nx-theme="dark"] {
   --nx-bg: #09090b;
   --nx-surface: #18181b;
   --nx-border: #27272a;

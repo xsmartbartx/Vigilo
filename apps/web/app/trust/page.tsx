@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DraftBanner } from "../../components/DraftBanner";
 import { Footer } from "../../components/Footer";
+import { ProductBar } from "../../components/nexora/NexoraChrome";
 import { brand } from "../../lib/brand";
 
 export const metadata = { title: `Trust and security — ${brand.name}` };
@@ -57,8 +58,9 @@ const sections: { title: string; points: string[] }[] = [
 export default function TrustPage() {
   return (
     <>
+      <ProductBar />
       <DraftBanner />
-      <main className="flex-1 mx-auto w-full max-w-2xl px-6 py-12 space-y-8">
+      <main id="main" className="flex-1 mx-auto w-full max-w-2xl px-6 py-12 space-y-8">
         <div>
           <Link href="/" className="text-sm hover:underline">
             &larr; Back to {brand.name}
