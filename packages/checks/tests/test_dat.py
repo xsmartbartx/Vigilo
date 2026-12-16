@@ -7,7 +7,10 @@ from vigilo_core.models import Verdict
 
 def _bundle(backends: BackendObservation | None) -> EvidenceBundle:
     return EvidenceBundle(
-        bundle_id="test", target_origin="https://example.com", captured_at=datetime.now(UTC), backends=backends
+        bundle_id="test",
+        target_origin="https://example.com",
+        captured_at=datetime.now(UTC),
+        backends=backends,
     )
 
 
@@ -28,7 +31,9 @@ def test_all_dat_checks_pass_when_nothing_detected():
 
 def test_no_service_role_key_exposed():
     clean = BackendObservation(
-        detected=[DetectedBackend(provider="supabase", url="https://x.supabase.co", key_role="anon")]
+        detected=[
+            DetectedBackend(provider="supabase", url="https://x.supabase.co", key_role="anon")
+        ]
     )
     leaking = BackendObservation(
         detected=[
@@ -49,14 +54,20 @@ def test_supabase_schema_not_introspectable():
     locked_down = BackendObservation(
         detected=[
             DetectedBackend(
-                provider="supabase", url="https://x.supabase.co", key_role="anon", probe_indicates_open=False
+                provider="supabase",
+                url="https://x.supabase.co",
+                key_role="anon",
+                probe_indicates_open=False,
             )
         ]
     )
     open_schema = BackendObservation(
         detected=[
             DetectedBackend(
-                provider="supabase", url="https://x.supabase.co", key_role="anon", probe_indicates_open=True
+                provider="supabase",
+                url="https://x.supabase.co",
+                key_role="anon",
+                probe_indicates_open=True,
             )
         ]
     )
@@ -64,7 +75,10 @@ def test_supabase_schema_not_introspectable():
     service_role_only = BackendObservation(
         detected=[
             DetectedBackend(
-                provider="supabase", url="https://x.supabase.co", key_role="service_role", probe_indicates_open=True
+                provider="supabase",
+                url="https://x.supabase.co",
+                key_role="service_role",
+                probe_indicates_open=True,
             )
         ]
     )
@@ -76,10 +90,18 @@ def test_supabase_schema_not_introspectable():
 
 def test_firebase_not_publicly_readable():
     closed = BackendObservation(
-        detected=[DetectedBackend(provider="firebase", url="https://x.firebaseio.com", probe_indicates_open=False)]
+        detected=[
+            DetectedBackend(
+                provider="firebase", url="https://x.firebaseio.com", probe_indicates_open=False
+            )
+        ]
     )
     open_db = BackendObservation(
-        detected=[DetectedBackend(provider="firebase", url="https://x.firebaseio.com", probe_indicates_open=True)]
+        detected=[
+            DetectedBackend(
+                provider="firebase", url="https://x.firebaseio.com", probe_indicates_open=True
+            )
+        ]
     )
 
     assert _v(dat.CHECK_FIREBASE_NOT_PUBLICLY_READABLE, closed) == Verdict.PASSED
@@ -88,14 +110,24 @@ def test_firebase_not_publicly_readable():
 
 def test_no_public_bucket_listing():
     private_bucket = BackendObservation(
-        detected=[DetectedBackend(provider="s3", url="https://b.s3.amazonaws.com", probe_indicates_open=False)]
+        detected=[
+            DetectedBackend(
+                provider="s3", url="https://b.s3.amazonaws.com", probe_indicates_open=False
+            )
+        ]
     )
     public_s3 = BackendObservation(
-        detected=[DetectedBackend(provider="s3", url="https://b.s3.amazonaws.com", probe_indicates_open=True)]
+        detected=[
+            DetectedBackend(
+                provider="s3", url="https://b.s3.amazonaws.com", probe_indicates_open=True
+            )
+        ]
     )
     public_gcs = BackendObservation(
         detected=[
-            DetectedBackend(provider="gcs", url="https://storage.googleapis.com/b", probe_indicates_open=True)
+            DetectedBackend(
+                provider="gcs", url="https://storage.googleapis.com/b", probe_indicates_open=True
+            )
         ]
     )
 

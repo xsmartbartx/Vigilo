@@ -140,12 +140,13 @@ export interface PlanResponse {
   currency: string;
 }
 
-export interface CheckoutResponse {
-  checkout_url: string;
-}
-
-export interface PortalResponse {
-  portal_url: string;
+/** The active organisation's Vigilo plan. Plans are bought in the NEXORA Console (`manage_url`). */
+export interface OrgPlanResponse {
+  plan_id: string;
+  linked_to_nexora: boolean;
+  complimentary: boolean;
+  current_period_end: string | null;
+  manage_url: string;
 }
 
 export type VerificationMethod = "dns_txt" | "wellknown_file" | "meta_tag" | "email";
@@ -287,26 +288,6 @@ export interface OrgInviteCreateResponse {
   expires_at: string;
   token: string;
   email_status: "sent" | "not_configured" | "rate_limited" | "failed";
-}
-
-export interface BillingProductLine {
-  product_slug: string;
-  product_name: string;
-  plan_id: string;
-  status: "active" | "free";
-  interval: "month" | "year" | null;
-  amount_cents: number;
-  currency: string;
-  current_period_end: string | null;
-  cancel_at_period_end: boolean;
-  can_purchase: boolean;
-}
-
-export interface BillingSummaryResponse {
-  org_id: string;
-  org_name: string;
-  products: BillingProductLine[];
-  totals: { monthly_cents: number; yearly_cents: number; currency: string };
 }
 
 export interface AuditEntryResponse {

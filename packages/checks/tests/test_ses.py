@@ -7,7 +7,10 @@ from vigilo_core.models import Verdict
 
 def _bundle(http: HttpObservation | None) -> EvidenceBundle:
     return EvidenceBundle(
-        bundle_id="test", target_origin="https://example.com", captured_at=datetime.now(UTC), http=http
+        bundle_id="test",
+        target_origin="https://example.com",
+        captured_at=datetime.now(UTC),
+        http=http,
     )
 
 

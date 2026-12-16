@@ -27,7 +27,9 @@ _CMP_LIBRARY_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _GA_PATTERN = re.compile(r"google-analytics\.com|gtag\(|googletagmanager\.com", re.IGNORECASE)
-_GA_CONSENT_MODE_PATTERN = re.compile(r"""gtag\(\s*['"]consent['"]\s*,\s*['"]default['"]""", re.IGNORECASE)
+_GA_CONSENT_MODE_PATTERN = re.compile(
+    r"""gtag\(\s*['"]consent['"]\s*,\s*['"]default['"]""", re.IGNORECASE
+)
 _PRECHECKED_MARKETING_CHECKBOX_PATTERN = re.compile(
     r'<input\b[^>]*type=["\']checkbox["\'][^>]*checked[^>]*>',
     re.IGNORECASE,
@@ -45,8 +47,13 @@ def _tracker_without_consent_library(bundle: EvidenceBundle) -> CheckResult:
     if not _TRACKER_PATTERN.search(body):
         return CheckResult(Verdict.NOT_APPLICABLE, "no known analytics/ad-tech tracker detected")
     if _CMP_LIBRARY_PATTERN.search(body):
-        return CheckResult(Verdict.PASSED, "tracker present alongside a recognizable consent-management library")
-    return CheckResult(Verdict.FAILED, "a tracking/analytics script is present with no recognizable consent-management library")
+        return CheckResult(
+            Verdict.PASSED, "tracker present alongside a recognizable consent-management library"
+        )
+    return CheckResult(
+        Verdict.FAILED,
+        "a tracking/analytics script is present with no recognizable consent-management library",
+    )
 
 
 CHECK_TRACKER_WITHOUT_CONSENT_LIBRARY = Check(
@@ -63,8 +70,8 @@ CHECK_TRACKER_WITHOUT_CONSENT_LIBRARY = Check(
         remediation_template="Gate analytics/ad-tech script loading behind an explicit consent banner (or add a recognized CMP if one already exists but isn't detected).",
         false_positive_notes="Matches a fixed list of common tracker and CMP library signatures in the first 256KB of the homepage — a custom-built consent solution, or a CMP that defers script injection via a mechanism this regex can't see, will misfire as a failure.",
         introduced_in="0.1",
-    cwe_id="CWE-359",
-),
+        cwe_id="CWE-359",
+    ),
     evaluate=_tracker_without_consent_library,
 )
 
@@ -78,8 +85,12 @@ def _ga_uses_consent_mode(bundle: EvidenceBundle) -> CheckResult:
     if not _GA_PATTERN.search(body):
         return CheckResult(Verdict.NOT_APPLICABLE, "Google Analytics not detected")
     if _GA_CONSENT_MODE_PATTERN.search(body):
-        return CheckResult(Verdict.PASSED, "Google Analytics Consent Mode default-state call detected")
-    return CheckResult(Verdict.FAILED, "Google Analytics detected without a Consent Mode default-state call")
+        return CheckResult(
+            Verdict.PASSED, "Google Analytics Consent Mode default-state call detected"
+        )
+    return CheckResult(
+        Verdict.FAILED, "Google Analytics detected without a Consent Mode default-state call"
+    )
 
 
 CHECK_GA_USES_CONSENT_MODE = Check(
@@ -96,8 +107,8 @@ CHECK_GA_USES_CONSENT_MODE = Check(
         remediation_template="Add a `gtag('consent', 'default', {...})` call before the GA tag loads, denying analytics/ad storage until consent is granted.",
         false_positive_notes="Only recognizes the literal `gtag('consent','default'` call pattern; consent mode configured through Google Tag Manager's UI without this literal string will misfire as a failure.",
         introduced_in="0.1",
-    cwe_id=None,  # GA's own opt-in feature, not a weakness
-),
+        cwe_id=None,  # GA's own opt-in feature, not a weakness
+    ),
     evaluate=_ga_uses_consent_mode,
 )
 
@@ -111,7 +122,10 @@ def _no_prechecked_marketing_checkbox(bundle: EvidenceBundle) -> CheckResult:
     for match in _PRECHECKED_MARKETING_CHECKBOX_PATTERN.finditer(body):
         window = body[max(0, match.start() - 150) : match.end() + 150]
         if _MARKETING_CONTEXT_PATTERN.search(window):
-            return CheckResult(Verdict.FAILED, "a pre-checked checkbox was found near marketing-consent-related text")
+            return CheckResult(
+                Verdict.FAILED,
+                "a pre-checked checkbox was found near marketing-consent-related text",
+            )
     return CheckResult(Verdict.PASSED, "no pre-checked marketing-consent checkbox detected")
 
 
@@ -129,8 +143,8 @@ CHECK_NO_PRECHECKED_MARKETING_CHECKBOX = Check(
         remediation_template="Remove the `checked` attribute from marketing/newsletter opt-in checkboxes; require an explicit user action.",
         false_positive_notes="A narrow text-proximity heuristic (150 characters either side of the checkbox) — a checkbox whose marketing context is conveyed only via CSS/JS rather than nearby text will be missed, and an unrelated pre-checked box near marketing copy could misfire.",
         introduced_in="0.1",
-    cwe_id=None,  # consent-UX/dark-pattern, not CWE scope
-),
+        cwe_id=None,  # consent-UX/dark-pattern, not CWE scope
+    ),
     evaluate=_no_prechecked_marketing_checkbox,
 )
 
@@ -148,8 +162,12 @@ def _consent_notice_references_privacy_policy(bundle: EvidenceBundle) -> CheckRe
     window_end = cookie_match.end() + _CONSENT_PRIVACY_PROXIMITY_WINDOW
     window = body[window_start:window_end]
     if re.search(r"privacy", window, re.IGNORECASE):
-        return CheckResult(Verdict.PASSED, "a privacy-policy reference was found near cookie/consent text")
-    return CheckResult(Verdict.FAILED, "cookie/consent text was found with no nearby privacy-policy reference")
+        return CheckResult(
+            Verdict.PASSED, "a privacy-policy reference was found near cookie/consent text"
+        )
+    return CheckResult(
+        Verdict.FAILED, "cookie/consent text was found with no nearby privacy-policy reference"
+    )
 
 
 CHECK_CONSENT_NOTICE_REFERENCES_PRIVACY_POLICY = Check(
@@ -166,8 +184,8 @@ CHECK_CONSENT_NOTICE_REFERENCES_PRIVACY_POLICY = Check(
         remediation_template="Add a link to the privacy policy directly within the cookie/consent banner text.",
         false_positive_notes="A ~800-character text-proximity heuristic around the word 'cookie' — a consent banner injected far from any mention of 'cookie' in the raw HTML (e.g. built entirely by JS with generic wording) will misfire as a failure.",
         introduced_in="0.1",
-    cwe_id=None,  # documentation linkage
-),
+        cwe_id=None,  # documentation linkage
+    ),
     evaluate=_consent_notice_references_privacy_policy,
 )
 

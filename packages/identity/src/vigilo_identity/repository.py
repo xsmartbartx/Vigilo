@@ -136,7 +136,12 @@ async def subscription_event_is_stale(
 CORE_PROVIDER = "nexora-core"
 
 
-async def apply_core_plan(session: AsyncSession, org: OrganizationRow, plan_id: str) -> None:
+async def apply_core_plan(
+    session: AsyncSession,
+    org: OrganizationRow,
+    plan_id: str,
+    current_period_end: datetime | None = None,
+) -> None:
     """Idempotent: one subscription row per organisation, keyed `nexora-core:<org id>`;
     `free` closes it, anything else opens it. `account_id` is the organisation's creator,
     who stands in for "who paid"."""
@@ -148,33 +153,86 @@ async def apply_core_plan(session: AsyncSession, org: OrganizationRow, plan_id: 
         "active" if paid else "canceled",
         CORE_PROVIDER,
         f"{CORE_PROVIDER}:{org.id}",
-        None,
+        current_period_end if paid else None,
         org_id=org.id,
     )
 
 
 async def set_org_plan_from_core(
-    session: AsyncSession, clerk_org_id: str, plan_id: str
-) -> OrganizationRow | None:
-    """NEXORA Core owns the subscription of an organisation it bills and tells us the
-    resulting plan. Always remembers it, then applies it to the organisation linked to
-    that Clerk organisation (`organizations.clerk_org_id`). Returns None when none is
-    linked yet; the remembered plan is applied when one is (`link_clerk_org`)."""
-    await session.execute(
+    session: AsyncSession,
+    clerk_org_id: str,
+    plan_id: str,
+    *,
+    as_of: int | None = None,
+    complimentary: bool = False,
+    current_period_end: datetime | None = None,
+) -> tuple[bool, OrganizationRow | None]:
+    """NEXORA Core owns every organisation's plan and tells us the result. Remembers it
+    unless an update with a later `as_of` (Core's time, Unix seconds; now when absent) was
+    already applied, then applies it to the organisation linked to that Clerk organisation
+    (`organizations.clerk_org_id`). Returns (applied, linked organisation or None); the
+    remembered plan is applied when an organisation is linked (`link_clerk_org`)."""
+    stamp = as_of if as_of is not None else int(datetime.now(UTC).timestamp())
+    values = {
+        "plan_id": plan_id,
+        "as_of": stamp,
+        "complimentary": complimentary,
+        "current_period_end": current_period_end,
+    }
+    written = await session.execute(
         pg_insert(CoreOrgPlanRow)
-        .values(clerk_org_id=clerk_org_id, plan_id=plan_id)
+        .values(clerk_org_id=clerk_org_id, **values)
         .on_conflict_do_update(
-            index_elements=["clerk_org_id"], set_={"plan_id": plan_id, "updated_at": func.now()}
+            index_elements=["clerk_org_id"],
+            set_={**values, "updated_at": func.now()},
+            where=CoreOrgPlanRow.as_of <= stamp,
         )
+        .returning(CoreOrgPlanRow.clerk_org_id)
     )
+    if written.scalar_one_or_none() is None:
+        return False, None
     result = await session.execute(
         select(OrganizationRow).where(OrganizationRow.clerk_org_id == clerk_org_id)
     )
     org = result.scalar_one_or_none()
     if org is None:
-        return None
-    await apply_core_plan(session, org, plan_id)
-    return org
+        return True, None
+    await apply_core_plan(session, org, plan_id, current_period_end)
+    return True, org
+
+
+async def apply_core_plan_list(
+    session: AsyncSession,
+    plans: list[tuple[str, str, bool, datetime | None]],
+    as_of: int,
+) -> tuple[int, int]:
+    """Core's full list as of `as_of`, as (clerk org id, plan, complimentary, period end):
+    every listed organisation gets its plan and every other one Core told us about drops
+    to free. An update pushed after `as_of` wins. Returns (applied, freed)."""
+    applied = 0
+    for clerk_org_id, plan_id, complimentary, period_end in plans:
+        ok, _ = await set_org_plan_from_core(
+            session,
+            clerk_org_id,
+            plan_id,
+            as_of=as_of,
+            complimentary=complimentary,
+            current_period_end=period_end,
+        )
+        applied += ok
+    listed = {p[0] for p in plans}
+    stale = await session.execute(
+        select(CoreOrgPlanRow.clerk_org_id).where(
+            CoreOrgPlanRow.plan_id != "free", CoreOrgPlanRow.as_of <= as_of
+        )
+    )
+    freed = 0
+    for clerk_org_id in stale.scalars().all():
+        if clerk_org_id in listed:
+            continue
+        ok, _ = await set_org_plan_from_core(session, clerk_org_id, "free", as_of=as_of)
+        freed += ok
+    return applied, freed
 
 
 _CLERK_ROLES = {"org:admin": "admin", "org:member": "member"}
@@ -223,7 +281,7 @@ async def link_clerk_org(
         org = row
         pending = await session.get(CoreOrgPlanRow, clerk_org_id)
         if pending is not None:
-            await apply_core_plan(session, org, pending.plan_id)
+            await apply_core_plan(session, org, pending.plan_id, pending.current_period_end)
 
     result = await session.execute(
         select(MembershipRow).where(

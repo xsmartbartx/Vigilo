@@ -34,9 +34,7 @@ def test_consume_denies_when_amount_would_push_over_the_limit():
 
 def test_consume_is_unlimited_for_a_none_limit():
     pro = entitlements("pro")  # scans_per_month_limit = None
-    decision = consume(
-        current_usage=100_000, amount=1, meter=Meter.SCANS_MONTHLY, entitlements=pro
-    )
+    decision = consume(current_usage=100_000, amount=1, meter=Meter.SCANS_MONTHLY, entitlements=pro)
     assert decision.allowed is True
     assert decision.limit is None
     assert decision.reason == "unlimited"

@@ -67,11 +67,6 @@ echo "Paste each secret when asked. Nothing is shown while you type."
 ask CLERK_SECRET_KEY "Clerk PRODUCTION secret key (sk_live_...)" sk_live_
 ask NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY "Clerk PRODUCTION publishable key (pk_live_...)" pk_live_
 setenv CLERK_JWKS_URL "https://clerk.onenexora.com/.well-known/jwks.json"
-ask STRIPE_SECRET_KEY "Stripe LIVE secret key (sk_live_..., Enter to skip billing for now)" sk_live_
-ask STRIPE_WEBHOOK_SECRET "Stripe webhook signing secret (whsec_..., Enter if not created yet)" whsec_
-setenv STRIPE_PRICE_ID_PRO price_1UOfNwDimAgl5dOBTvKitHMZ
-setenv STRIPE_PRICE_ID_PRO_YEARLY price_1UOfNxDimAgl5dOBMzk5gfOd
-setenv STRIPE_PORTAL_CONFIGURATION_ID bpc_1UOfNxDimAgl5dOBcdbPf6PT
 setenv SENTRY_ENVIRONMENT production
 chmod 600 .env
 echo ".env written (mode 600)."

@@ -83,12 +83,15 @@ async def _fetch_bounded(
     request_url = _build_pinned_url(conn, path)
     try:
         client = httpx.AsyncClient(timeout=_REQUEST_TIMEOUT, transport=transport)
-        async with client, client.stream(
-            "GET",
-            request_url,
-            headers={"Host": conn.host, "User-Agent": _USER_AGENT},
-            extensions={"sni_hostname": conn.host},
-        ) as response:
+        async with (
+            client,
+            client.stream(
+                "GET",
+                request_url,
+                headers={"Host": conn.host, "User-Agent": _USER_AGENT},
+                extensions={"sni_hostname": conn.host},
+            ) as response,
+        ):
             if response.status_code != 200:
                 return None
             chunks: list[bytes] = []
@@ -146,7 +149,9 @@ async def verify_wellknown_file(
     return VerificationResult(
         verified=verified,
         method=VerificationMethod.WELLKNOWN_FILE,
-        detail="well-known file content matches" if verified else "well-known file absent or mismatched",
+        detail="well-known file content matches"
+        if verified
+        else "well-known file absent or mismatched",
         checked_at=datetime.now(UTC),
     )
 
@@ -190,7 +195,9 @@ async def verify_ownership(
     if method == VerificationMethod.DNS_TXT:
         return await asyncio.to_thread(verify_dns_txt, origin, expected_nonce, txt_resolver)
     if method == VerificationMethod.WELLKNOWN_FILE:
-        return await verify_wellknown_file(origin, expected_nonce, resolver=resolver, transport=transport)
+        return await verify_wellknown_file(
+            origin, expected_nonce, resolver=resolver, transport=transport
+        )
     if method == VerificationMethod.META_TAG:
         return await verify_meta_tag(origin, expected_nonce, resolver=resolver, transport=transport)
     return await verify_email(origin, expected_nonce)

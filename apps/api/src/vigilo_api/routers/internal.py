@@ -1,18 +1,20 @@
-"""`POST /v1/internal/org-plan`: NEXORA Core tells Vigilo the plan an organisation has,
-because Core owns the subscription of an organisation it bills (Stripe checkout and the
-webhook live there; see Nexora's ADR-0014, phase 4).
+"""`POST /v1/internal/org-plan`: NEXORA Core tells Vigilo the plan an organisation has.
+Core owns billing for every NEXORA product (Stripe checkout, portal and webhook live
+there; see NEXORA's ADR-0021); Vigilo has none of its own.
 
 Not a user-facing route: it is authenticated by an HMAC signature, not a session, and it
-answers 404 until `NEXORA_SYNC_SECRET` is configured. Idempotent, so Core's webhook can
-be redelivered safely. A plan for an organisation this product has never linked to that
-Clerk organisation is acknowledged and ignored (200), so Core's webhook never fails on
-it and Stripe never retries it.
+answers 404 until `NEXORA_SYNC_SECRET` is configured. Idempotent, so Core can resend
+safely. An update with an older `as_of` than one already applied is acknowledged and
+ignored (`stale`). A plan for a Clerk organisation not linked to Vigilo yet is
+remembered and applied when it is (`ignored` for now), so Core never fails on it. The
+hourly pull (`vigilo_scanner.jobs.sync_core_plans_job`) heals a missed push.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -27,6 +29,12 @@ router = APIRouter(prefix="/v1/internal", tags=["internal"])
 _ORG_ID = re.compile(r"^org_[A-Za-z0-9]{10,64}$")
 _PLANS = {"free", "pro"}
 _MAX_BODY = 1024
+
+
+def _optional_seconds(value: object) -> bool:
+    return value is None or (
+        isinstance(value, int) and not isinstance(value, bool) and 0 <= value < 10**11
+    )
 
 
 @router.post("/org-plan")
@@ -47,12 +55,31 @@ async def apply_org_plan(request: Request, session: SessionDep) -> dict[str, str
     try:
         payload = json.loads(body)
         org_id, plan_id = payload["clerk_org_id"], payload["plan_id"]
-    except (ValueError, KeyError, TypeError):
+        as_of = payload.get("as_of")
+        period_end = payload.get("current_period_end")
+        complimentary = payload.get("complimentary", False)
+    except (ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(status_code=400, detail="invalid payload") from None
-    if not isinstance(org_id, str) or not _ORG_ID.match(org_id) or plan_id not in _PLANS:
+    if (
+        not isinstance(org_id, str)
+        or not _ORG_ID.match(org_id)
+        or plan_id not in _PLANS
+        or not _optional_seconds(as_of)
+        or not _optional_seconds(period_end)
+        or not isinstance(complimentary, bool)
+    ):
         raise HTTPException(status_code=400, detail="invalid payload")
 
-    org = await set_org_plan_from_core(session, org_id, plan_id)
+    applied, org = await set_org_plan_from_core(
+        session,
+        org_id,
+        plan_id,
+        as_of=as_of,
+        complimentary=complimentary,
+        current_period_end=datetime.fromtimestamp(period_end, UTC) if period_end else None,
+    )
+    if not applied:
+        return {"status": "stale"}
     if org is None:
         return {"status": "ignored"}
 

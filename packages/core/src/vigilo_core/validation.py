@@ -43,9 +43,7 @@ def validate(model: type[ModelT], payload: dict[str, Any]) -> ModelT:
         raise ValidationError(
             ErrorCode.VALIDATION_ERROR,
             f"{model.__name__} failed validation",
-            errors=[
-                {"loc": e["loc"], "type": e["type"], "msg": e["msg"]} for e in exc.errors()
-            ],
+            errors=[{"loc": e["loc"], "type": e["type"], "msg": e["msg"]} for e in exc.errors()],
         ) from exc
 
 
@@ -78,14 +76,10 @@ def validate_target_url(raw: str) -> str:
         )
 
     if parts.username or parts.password:
-        raise ValidationError(
-            ErrorCode.TARGET_INVALID, "userinfo is not permitted in a target URL"
-        )
+        raise ValidationError(ErrorCode.TARGET_INVALID, "userinfo is not permitted in a target URL")
 
     if parts.fragment:
-        raise ValidationError(
-            ErrorCode.TARGET_INVALID, "fragment is not permitted in a target URL"
-        )
+        raise ValidationError(ErrorCode.TARGET_INVALID, "fragment is not permitted in a target URL")
 
     hostname = parts.hostname
     if not hostname:

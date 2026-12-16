@@ -25,7 +25,9 @@ def _no_service_role_key_exposed(bundle: EvidenceBundle) -> CheckResult:
         names = ", ".join(f"{b.provider}:{b.key_fingerprint}" for b in offenders)
         detail = f"a service-role/admin key was found exposed in the client bundle: {names}"
         return CheckResult(Verdict.FAILED, detail, names)
-    return CheckResult(Verdict.PASSED, "no service-role/admin key found exposed in the client bundle")
+    return CheckResult(
+        Verdict.PASSED, "no service-role/admin key found exposed in the client bundle"
+    )
 
 
 CHECK_NO_SERVICE_ROLE_KEY_EXPOSED = Check(
@@ -41,8 +43,8 @@ CHECK_NO_SERVICE_ROLE_KEY_EXPOSED = Check(
         references=["https://supabase.com/docs/guides/api/api-keys"],
         remediation_template="Revoke the exposed service-role key immediately, rotate it, and ensure only the anon/publishable key is ever shipped to the client.",
         introduced_in="0.1",
-    cwe_id="CWE-798",
-),
+        cwe_id="CWE-798",
+    ),
     evaluate=_no_service_role_key_exposed,
 )
 
@@ -58,7 +60,9 @@ def _supabase_schema_not_introspectable(bundle: EvidenceBundle) -> CheckResult:
     ]
     if offenders:
         urls = ", ".join(b.url for b in offenders)
-        detail = f"a Supabase project's REST schema is publicly introspectable via its anon key: {urls}"
+        detail = (
+            f"a Supabase project's REST schema is publicly introspectable via its anon key: {urls}"
+        )
         return CheckResult(Verdict.FAILED, detail, urls)
     return CheckResult(Verdict.PASSED, "no publicly introspectable Supabase schema detected")
 
@@ -77,8 +81,8 @@ CHECK_SUPABASE_SCHEMA_NOT_INTROSPECTABLE = Check(
         remediation_template="Enable and configure row-level security policies on every table so the anon role only sees what it should.",
         false_positive_notes="Schema introspectability alone does not prove sensitive row data is exposed — it indicates the API surface is visible, which is the first step an attacker would take next.",
         introduced_in="0.1",
-    cwe_id="CWE-284",
-),
+        cwe_id="CWE-284",
+    ),
     evaluate=_supabase_schema_not_introspectable,
 )
 
@@ -87,7 +91,9 @@ CHECK_SUPABASE_SCHEMA_NOT_INTROSPECTABLE = Check(
 
 @requires("backends")
 def _firebase_not_publicly_readable(bundle: EvidenceBundle) -> CheckResult:
-    offenders = [b for b in bundle.backends.detected if b.provider == "firebase" and b.probe_indicates_open]
+    offenders = [
+        b for b in bundle.backends.detected if b.provider == "firebase" and b.probe_indicates_open
+    ]
     if offenders:
         urls = ", ".join(b.url for b in offenders)
         detail = f"a Firebase Realtime Database is publicly readable without authentication: {urls}"
@@ -108,8 +114,8 @@ CHECK_FIREBASE_NOT_PUBLICLY_READABLE = Check(
         references=["https://firebase.google.com/docs/database/security"],
         remediation_template="Set Firebase Realtime Database security rules to require authentication before any read or write.",
         introduced_in="0.1",
-    cwe_id="CWE-284",
-),
+        cwe_id="CWE-284",
+    ),
     evaluate=_firebase_not_publicly_readable,
 )
 
@@ -119,7 +125,9 @@ CHECK_FIREBASE_NOT_PUBLICLY_READABLE = Check(
 @requires("backends")
 def _no_public_bucket_listing(bundle: EvidenceBundle) -> CheckResult:
     offenders = [
-        b for b in bundle.backends.detected if b.provider in ("s3", "gcs") and b.probe_indicates_open
+        b
+        for b in bundle.backends.detected
+        if b.provider in ("s3", "gcs") and b.probe_indicates_open
     ]
     if offenders:
         urls = ", ".join(f"{b.provider}:{b.url}" for b in offenders)
@@ -138,11 +146,13 @@ CHECK_NO_PUBLIC_BUCKET_LISTING = Check(
         confidence=Confidence.CONFIRMED,
         weight=7,
         tier_required=Tier.PASSIVE,
-        references=["https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"],
+        references=[
+            "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        ],
         remediation_template="Disable public listing on the bucket (S3 Block Public Access / GCS uniform bucket-level access) and grant object-level access only where actually needed.",
         introduced_in="0.1",
-    cwe_id="CWE-284",
-),
+        cwe_id="CWE-284",
+    ),
     evaluate=_no_public_bucket_listing,
 )
 

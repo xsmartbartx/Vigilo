@@ -10,6 +10,7 @@ from vigilo_scanner.jobs import (
     check_due_monitors_job,
     detect_regression_job,
     record_scan_failed_alert_job,
+    sync_core_plans_job,
 )
 from vigilo_scanner.worker import WorkerSettings
 
@@ -25,9 +26,11 @@ def test_worker_registers_all_job_functions():
     ]
 
 
-def test_worker_registers_the_monitor_check_cron_job():
-    assert len(WorkerSettings.cron_jobs) == 1
-    assert WorkerSettings.cron_jobs[0].coroutine is check_due_monitors_job
+def test_worker_registers_the_monitor_check_and_core_plan_pull_cron_jobs():
+    assert [job.coroutine for job in WorkerSettings.cron_jobs] == [
+        check_due_monitors_job,
+        sync_core_plans_job,
+    ]
 
 
 def test_worker_reads_redis_settings_from_config():

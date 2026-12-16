@@ -44,9 +44,7 @@ async def _request(
     **kwargs: Any,
 ) -> Any:
     headers = {"Authorization": f"Bearer {_api_key()}"}
-    async with httpx.AsyncClient(
-        base_url=_base_url(), timeout=30.0, transport=transport
-    ) as client:
+    async with httpx.AsyncClient(base_url=_base_url(), timeout=30.0, transport=transport) as client:
         response = await client.request(method, path, headers=headers, **kwargs)
     if response.status_code >= 400:
         try:
@@ -79,14 +77,10 @@ async def get_scan_status(
 async def get_scan_report(
     scan_job_id: str, transport: httpx.AsyncBaseTransport | None = None
 ) -> dict[str, Any]:
-    return await _request(
-        "GET", f"/public/v1/scans/{scan_job_id}/report", transport=transport
-    )
+    return await _request("GET", f"/public/v1/scans/{scan_job_id}/report", transport=transport)
 
 
 async def get_scan_findings(
     scan_job_id: str, transport: httpx.AsyncBaseTransport | None = None
 ) -> list[dict[str, Any]]:
-    return await _request(
-        "GET", f"/public/v1/scans/{scan_job_id}/findings", transport=transport
-    )
+    return await _request("GET", f"/public/v1/scans/{scan_job_id}/findings", transport=transport)
