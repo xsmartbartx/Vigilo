@@ -17,6 +17,7 @@ name: vigilo-self-host
 
 services:
   postgres:
+    mem_limit: 512m
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -32,6 +33,7 @@ services:
       retries: 10
 
   redis:
+    mem_limit: 256m
     image: redis:7-alpine
     restart: unless-stopped
     volumes:
@@ -51,6 +53,7 @@ services:
   # through the api/scanner containers on the internal network, and
   # s3mock has no separate console UI to expose the way minio did.
   minio:
+    mem_limit: 256m
     image: adobe/s3mock:latest
     restart: unless-stopped
     environment:
@@ -66,6 +69,7 @@ services:
       retries: 10
 
   api:
+    mem_limit: 256m
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -116,6 +120,7 @@ services:
       NEXORA_CONSOLE_BILLING_URL: ${NEXORA_CONSOLE_BILLING_URL:-}
 
   scanner:
+    mem_limit: 1g
     build:
       context: .
       dockerfile: apps/scanner/Dockerfile
@@ -147,6 +152,7 @@ services:
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-scans@onenexora.com}
 
   web:
+    mem_limit: 512m
     build:
       context: .
       dockerfile: apps/web/Dockerfile
