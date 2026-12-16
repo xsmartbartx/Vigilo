@@ -6,8 +6,9 @@ import { NexoraFooter } from "./nexora/NexoraChrome";
 export function Footer() {
   return (
     <>
-      <footer className="mt-auto border-t border-black/10 dark:border-white/10 px-6 py-6 text-sm text-black/60 dark:text-white/60">
-        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+      {/* A named region, not a <footer>: the NEXORA footer below is the page's one contentinfo. */}
+      <section aria-label="About Vigilo" className="mt-auto border-t border-black/10 dark:border-white/10 px-6 py-6 text-sm text-black/60 dark:text-white/60">
+        <nav aria-label="Vigilo policies" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <Link href="/trust" className="hover:underline">
             Trust and security
           </Link>
@@ -27,7 +28,7 @@ export function Footer() {
             Contact
           </a>
         </nav>
-      </footer>
+      </section>
       <NexoraFooter />
     </>
   );
