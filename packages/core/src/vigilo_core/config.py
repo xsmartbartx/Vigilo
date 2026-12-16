@@ -90,6 +90,9 @@ class Config(BaseModel):
     nexora_sync_secret: str | None = None
     # Where an organisation billed by Core is sent to manage its plan.
     nexora_console_billing_url: str = "https://console.onenexora.com/billing"
+    # The platform owner (VIGILO_OWNER_CLERK_USER_IDS, comma-separated Clerk user IDs, normally
+    # one): the only accounts that may use /v1/owner. Empty = the owner routes are off (404).
+    owner_clerk_user_ids: list[str] = []
 
 
 def _default_brand_config_path() -> Path:
@@ -142,6 +145,11 @@ def config() -> Config:
         object_store_bucket=os.environ.get("OBJECT_STORE_BUCKET"),
         clerk_secret_key=os.environ.get("CLERK_SECRET_KEY"),
         clerk_jwks_url=os.environ.get("CLERK_JWKS_URL"),
+        owner_clerk_user_ids=[
+            uid.strip()
+            for uid in os.environ.get("VIGILO_OWNER_CLERK_USER_IDS", "").split(",")
+            if uid.strip()
+        ],
         postmark_server_token=os.environ.get("POSTMARK_SERVER_TOKEN"),
         mail_from_address=os.environ.get("MAIL_FROM_ADDRESS"),
         web_app_url=os.environ.get("WEB_APP_URL"),
