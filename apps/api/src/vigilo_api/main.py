@@ -16,6 +16,7 @@ from vigilo_api.routers import (
     internal,
     monitors,
     orgs,
+    owner,
     public_api,
     reports,
     scans,
@@ -66,6 +67,7 @@ app.include_router(branding.router)
 app.include_router(suppressions.router)
 app.include_router(public_api.router)
 app.include_router(internal.router)
+app.include_router(owner.router)
 
 
 @app.get("/healthz")
