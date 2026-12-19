@@ -44,29 +44,43 @@ services:
       timeout: 5s
       retries: 10
 
-  # adobe/s3mock, not minio: MinIO's 2025 licensing change pulled every
-  # free/anonymous image tag for it across Docker Hub, Bitnami and
-  # quay.io — confirmed against a real, authenticated Docker Hub login,
-  # the minio/minio repository itself is gone, not merely access-gated
-  # (same thing .github/workflows/ci.yml and docker-compose.yml hit).
-  # No host port here, same as before — object access only ever went
-  # through the api/scanner containers on the internal network, and
-  # s3mock has no separate console UI to expose the way minio did.
+  # MinIO, pinned to the exact image digest that holds this volume's data. Production data lives in
+  # MinIO's on-disk format (.minio.sys, erasure metadata), which adobe/s3mock cannot read: switching
+  # the image to s3mock left the api and scanner without object storage (2026-12-18). MinIO stopped
+  # publishing community images in 2025, so the digest is pinned instead of :latest; a host that
+  # cannot pull it needs this image loaded from a host that has it (docs/self-hosting.md).
+  # Listens on 9090, the port the api and scanner already use. No host port: object access only
+  # goes through the api/scanner containers on the internal network.
   minio:
-    mem_limit: 256m
-    image: adobe/s3mock:latest
+    mem_limit: 512m
+    image: quay.io/minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
     restart: unless-stopped
+    command: server /data --address ":9090" --console-address ":9001"
     environment:
-      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: vigilo-evidence
-      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
-      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+      MINIO_ROOT_USER: vigilo
+      MINIO_ROOT_PASSWORD: ${OBJECT_STORE_SECRET_KEY:-vigilo-dev-secret}
     volumes:
-      - vigilo_self_host_minio_data:/s3mockroot
+      - vigilo_self_host_minio_data:/data
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:9090/minio/health/live || exit 1"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Creates the evidence bucket on a fresh install (s3mock did this itself); a no-op when it exists.
+  minio-init:
+    image: quay.io/minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        mc alias set local http://minio:9090 vigilo "$${OBJECT_STORE_SECRET_KEY}" &&
+        mc mb --ignore-existing local/vigilo-evidence
+    environment:
+      OBJECT_STORE_SECRET_KEY: ${OBJECT_STORE_SECRET_KEY:-vigilo-dev-secret}
 
   api:
     mem_limit: 256m
