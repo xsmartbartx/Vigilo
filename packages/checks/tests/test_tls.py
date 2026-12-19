@@ -22,7 +22,12 @@ def _http(url: str = "https://example.com/", body_excerpt: str = "") -> HttpObse
 
 
 def _tls(**overrides) -> TlsObservation:
-    defaults = dict(attempted=True, verified=True, protocol_version="TLSv1.3", cipher_name="TLS_AES_256_GCM_SHA384")
+    defaults = dict(
+        attempted=True,
+        verified=True,
+        protocol_version="TLSv1.3",
+        cipher_name="TLS_AES_256_GCM_SHA384",
+    )
     defaults.update(overrides)
     return TlsObservation(**defaults)
 
@@ -69,19 +74,31 @@ def test_cert_not_expired():
 
 
 def test_cert_not_expiring_soon():
-    assert _v(tls.CHECK_CERT_NOT_EXPIRING_SOON, tls_obs=_tls(days_until_expiry=90)) == Verdict.PASSED
+    assert (
+        _v(tls.CHECK_CERT_NOT_EXPIRING_SOON, tls_obs=_tls(days_until_expiry=90)) == Verdict.PASSED
+    )
     assert _v(tls.CHECK_CERT_NOT_EXPIRING_SOON, tls_obs=_tls(days_until_expiry=5)) == Verdict.FAILED
-    assert _v(tls.CHECK_CERT_NOT_EXPIRING_SOON, tls_obs=_tls(days_until_expiry=None)) == Verdict.INCONCLUSIVE
+    assert (
+        _v(tls.CHECK_CERT_NOT_EXPIRING_SOON, tls_obs=_tls(days_until_expiry=None))
+        == Verdict.INCONCLUSIVE
+    )
 
 
 # --- VG-TLS-005 ---------------------------------------------------------------
 
 
 def test_protocol_version_modern():
-    assert _v(tls.CHECK_PROTOCOL_VERSION_MODERN, tls_obs=_tls(protocol_version="TLSv1.3")) == Verdict.PASSED
-    assert _v(tls.CHECK_PROTOCOL_VERSION_MODERN, tls_obs=_tls(protocol_version="TLSv1.1")) == Verdict.FAILED
     assert (
-        _v(tls.CHECK_PROTOCOL_VERSION_MODERN, tls_obs=_tls(protocol_version=None)) == Verdict.INCONCLUSIVE
+        _v(tls.CHECK_PROTOCOL_VERSION_MODERN, tls_obs=_tls(protocol_version="TLSv1.3"))
+        == Verdict.PASSED
+    )
+    assert (
+        _v(tls.CHECK_PROTOCOL_VERSION_MODERN, tls_obs=_tls(protocol_version="TLSv1.1"))
+        == Verdict.FAILED
+    )
+    assert (
+        _v(tls.CHECK_PROTOCOL_VERSION_MODERN, tls_obs=_tls(protocol_version=None))
+        == Verdict.INCONCLUSIVE
     )
 
 
@@ -119,6 +136,12 @@ def test_cert_validity_window():
 
 
 def test_no_weak_cipher():
-    assert _v(tls.CHECK_NO_WEAK_CIPHER, tls_obs=_tls(cipher_name="TLS_AES_256_GCM_SHA384")) == Verdict.PASSED
-    assert _v(tls.CHECK_NO_WEAK_CIPHER, tls_obs=_tls(cipher_name="ECDHE-RSA-RC4-SHA")) == Verdict.FAILED
+    assert (
+        _v(tls.CHECK_NO_WEAK_CIPHER, tls_obs=_tls(cipher_name="TLS_AES_256_GCM_SHA384"))
+        == Verdict.PASSED
+    )
+    assert (
+        _v(tls.CHECK_NO_WEAK_CIPHER, tls_obs=_tls(cipher_name="ECDHE-RSA-RC4-SHA"))
+        == Verdict.FAILED
+    )
     assert _v(tls.CHECK_NO_WEAK_CIPHER, tls_obs=_tls(cipher_name=None)) == Verdict.INCONCLUSIVE

@@ -40,9 +40,13 @@ async def test_upsert_branding_profile_updates_the_existing_row_not_a_duplicate(
     db_session: AsyncSession,
 ) -> None:
     account = await get_or_create_account(db_session, email="brandupdate@example.com")
-    first = await upsert_branding_profile(db_session, account.id, logo_url="https://a.example.com/logo.png")
+    first = await upsert_branding_profile(
+        db_session, account.id, logo_url="https://a.example.com/logo.png"
+    )
 
-    second = await upsert_branding_profile(db_session, account.id, logo_url="https://b.example.com/logo.png")
+    second = await upsert_branding_profile(
+        db_session, account.id, logo_url="https://b.example.com/logo.png"
+    )
 
     assert second.id == first.id
     assert second.logo_url == "https://b.example.com/logo.png"

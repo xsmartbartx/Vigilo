@@ -34,22 +34,31 @@ def _http(body: str = "") -> HttpObservation:
 
 def _bundle(*excerpts: str) -> BundleObservation:
     return BundleObservation(
-        fetched_scripts=[FetchedScript(url=f"https://target.test/s{i}.js", excerpt=e) for i, e in enumerate(excerpts)]
+        fetched_scripts=[
+            FetchedScript(url=f"https://target.test/s{i}.js", excerpt=e)
+            for i, e in enumerate(excerpts)
+        ]
     )
 
 
 async def test_no_backends_detected_returns_empty_observation():
-    result = await run_backend_checks(None, _http("<html>nothing here</html>"), resolver=_fake_resolver)
+    result = await run_backend_checks(
+        None, _http("<html>nothing here</html>"), resolver=_fake_resolver
+    )
     assert result.detected == []
 
 
 async def test_supabase_anon_key_with_open_schema_is_flagged():
     anon_jwt = _make_jwt({"role": "anon", "iss": "supabase"})
-    bundle = _bundle(f'const supabaseUrl = "https://abcdefghijklmnopqrst.supabase.co";\n'
-                      f'const supabaseKey = "{anon_jwt}";')
+    bundle = _bundle(
+        f'const supabaseUrl = "https://abcdefghijklmnopqrst.supabase.co";\n'
+        f'const supabaseKey = "{anon_jwt}";'
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, content=json.dumps({"swagger": "2.0", "paths": {}, "definitions": {}}).encode())
+        return httpx.Response(
+            200, content=json.dumps({"swagger": "2.0", "paths": {}, "definitions": {}}).encode()
+        )
 
     result = await run_backend_checks(
         bundle, _http(), resolver=_fake_resolver, transport=httpx.MockTransport(handler)

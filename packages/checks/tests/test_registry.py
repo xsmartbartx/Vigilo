@@ -24,7 +24,9 @@ def test_requires_decorator_short_circuits_to_inconclusive():
     def _impl(bundle: EvidenceBundle) -> CheckResult:
         raise AssertionError("should not be called when http is None")
 
-    bundle = EvidenceBundle(bundle_id="t", target_origin="https://x.test", captured_at=datetime.now(UTC), http=None)
+    bundle = EvidenceBundle(
+        bundle_id="t", target_origin="https://x.test", captured_at=datetime.now(UTC), http=None
+    )
     result = _impl(bundle)
     assert result.verdict == Verdict.INCONCLUSIVE
 

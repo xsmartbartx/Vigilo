@@ -243,8 +243,8 @@ async def test_billing_and_limits_stay_with_the_organisation_through_a_transfer(
     _as(people["member"])  # the new owner sees the team's plan, not their own free one
     org = next(o for o in (await client.get("/v1/orgs")).json() if o["org_id"] == org_id)
     assert org["entitlements"]["plan_id"] == "pro" and org["role"] == "owner"
-    summary = (await client.get("/v1/billing/summary", headers={"X-Org-Id": org_id})).json()
-    assert summary["products"][0]["plan_id"] == "pro"
+    plan = (await client.get("/v1/billing/plan", headers={"X-Org-Id": org_id})).json()
+    assert plan["plan_id"] == "pro"
     usage = {
         (u["product_slug"], u["meter"]): u
         for u in (await client.get(f"/v1/orgs/{org_id}/usage")).json()

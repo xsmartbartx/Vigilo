@@ -24,9 +24,7 @@ _SLACK_TOKEN_PATTERN = re.compile(r"xox[baprs]-[0-9A-Za-z-]{10,}")
 _GITHUB_GITLAB_TOKEN_PATTERN = re.compile(
     r"(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{36}|glpat-[0-9A-Za-z_-]{20,}"
 )
-_PRIVATE_KEY_BLOCK_PATTERN = re.compile(
-    r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"
-)
+_PRIVATE_KEY_BLOCK_PATTERN = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")
 _GENERIC_SECRET_PATTERN = re.compile(
     r'[A-Za-z0-9_]*(?:_KEY|_SECRET|_TOKEN)["\']?\s*[:=]\s*["\']([A-Za-z0-9+/=_-]{20,})["\']'
 )
@@ -85,17 +83,21 @@ CHECK_NO_AWS_KEY = Check(
         confidence=Confidence.CONFIRMED,
         weight=9,
         tier_required=Tier.PASSIVE,
-        references=["https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"],
+        references=[
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+        ],
         remediation_template="Revoke the exposed AWS key immediately and remove it from client-side code; use a scoped backend proxy or STS temporary credentials instead.",
         introduced_in="0.1",
-    cwe_id="CWE-798",
-),
+        cwe_id="CWE-798",
+    ),
     evaluate=_no_aws_key,
 )
 
 # --- VG-CLI-002: Stripe (or similar) live secret key -------------------------
 
-_no_stripe_secret = _secret_check(_STRIPE_SECRET_KEY_PATTERN, "payment_secret_key", "live payment secret key")
+_no_stripe_secret = _secret_check(
+    _STRIPE_SECRET_KEY_PATTERN, "payment_secret_key", "live payment secret key"
+)
 
 CHECK_NO_STRIPE_SECRET_KEY = Check(
     manifest=CheckManifest(
@@ -110,8 +112,8 @@ CHECK_NO_STRIPE_SECRET_KEY = Check(
         references=["https://docs.stripe.com/keys#safe-keys"],
         remediation_template="Revoke the exposed key immediately; only ever use the publishable key client-side, and move secret-key calls to your backend.",
         introduced_in="0.1",
-    cwe_id="CWE-798",
-),
+        cwe_id="CWE-798",
+    ),
     evaluate=_no_stripe_secret,
 )
 
@@ -132,14 +134,16 @@ CHECK_NO_SLACK_TOKEN = Check(
         references=["https://api.slack.com/authentication/token-types"],
         remediation_template="Revoke the exposed Slack token and move any Slack API calls to a backend service.",
         introduced_in="0.1",
-    cwe_id="CWE-798",
-),
+        cwe_id="CWE-798",
+    ),
     evaluate=_no_slack_token,
 )
 
 # --- VG-CLI-004: GitHub/GitLab personal access token -------------------------
 
-_no_github_gitlab_token = _secret_check(_GITHUB_GITLAB_TOKEN_PATTERN, "vcs_token", "GitHub/GitLab access token")
+_no_github_gitlab_token = _secret_check(
+    _GITHUB_GITLAB_TOKEN_PATTERN, "vcs_token", "GitHub/GitLab access token"
+)
 
 CHECK_NO_GITHUB_GITLAB_TOKEN = Check(
     manifest=CheckManifest(
@@ -151,17 +155,21 @@ CHECK_NO_GITHUB_GITLAB_TOKEN = Check(
         confidence=Confidence.CONFIRMED,
         weight=9,
         tier_required=Tier.PASSIVE,
-        references=["https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github"],
+        references=[
+            "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github"
+        ],
         remediation_template="Revoke the exposed token immediately and audit recent repository activity for unauthorized access.",
         introduced_in="0.1",
-    cwe_id="CWE-798",
-),
+        cwe_id="CWE-798",
+    ),
     evaluate=_no_github_gitlab_token,
 )
 
 # --- VG-CLI-005: embedded private key block ----------------------------------
 
-_no_private_key_block = _secret_check(_PRIVATE_KEY_BLOCK_PATTERN, "private_key", "private key block")
+_no_private_key_block = _secret_check(
+    _PRIVATE_KEY_BLOCK_PATTERN, "private_key", "private key block"
+)
 
 CHECK_NO_PRIVATE_KEY_BLOCK = Check(
     manifest=CheckManifest(
@@ -176,14 +184,16 @@ CHECK_NO_PRIVATE_KEY_BLOCK = Check(
         references=["https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password"],
         remediation_template="Rotate the exposed key immediately and remove it from any client-shipped code.",
         introduced_in="0.1",
-    cwe_id="CWE-321",
-),
+        cwe_id="CWE-321",
+    ),
     evaluate=_no_private_key_block,
 )
 
 # --- VG-CLI-006: generic high-entropy secret near a key/secret/token name ----
 
-_no_generic_secret = _secret_check(_GENERIC_SECRET_PATTERN, "generic_secret", "generic API key/secret")
+_no_generic_secret = _secret_check(
+    _GENERIC_SECRET_PATTERN, "generic_secret", "generic API key/secret"
+)
 
 CHECK_NO_GENERIC_SECRET = Check(
     manifest=CheckManifest(
@@ -199,8 +209,8 @@ CHECK_NO_GENERIC_SECRET = Check(
         remediation_template="Confirm whether the flagged value is a real secret; if so, revoke and move it server-side. If it's a public identifier (e.g. a publishable key), consider renaming the variable to avoid this pattern.",
         false_positive_notes="Matches any 20+ character opaque value assigned to a *_KEY/*_SECRET/*_TOKEN-named identifier — publishable/public keys that happen to be named this way will misfire as a failure.",
         introduced_in="0.1",
-    cwe_id="CWE-798",
-),
+        cwe_id="CWE-798",
+    ),
     evaluate=_no_generic_secret,
 )
 
@@ -211,7 +221,9 @@ CHECK_NO_GENERIC_SECRET = Check(
 def _no_source_map_comment(bundle: EvidenceBundle) -> CheckResult:
     text = _all_script_text(bundle.bundle)
     if _SOURCE_MAP_COMMENT_PATTERN.search(text):
-        return CheckResult(Verdict.FAILED, "a sourceMappingURL comment was found in a fetched script")
+        return CheckResult(
+            Verdict.FAILED, "a sourceMappingURL comment was found in a fetched script"
+        )
     return CheckResult(Verdict.PASSED, "no sourceMappingURL comment found in fetched scripts")
 
 
@@ -229,8 +241,8 @@ CHECK_NO_SOURCE_MAP_COMMENT = Check(
         remediation_template="Disable source map generation for production builds, or serve them only to authenticated internal users.",
         false_positive_notes="Detects only the in-file comment referencing a source map; it does not verify the map file itself is actually reachable.",
         introduced_in="0.1",
-    cwe_id="CWE-540",
-),
+        cwe_id="CWE-540",
+    ),
     evaluate=_no_source_map_comment,
 )
 
@@ -241,7 +253,9 @@ CHECK_NO_SOURCE_MAP_COMMENT = Check(
 def _no_dev_build_marker(bundle: EvidenceBundle) -> CheckResult:
     text = _all_script_text(bundle.bundle)
     if _DEV_BUILD_MARKER_PATTERN.search(text):
-        return CheckResult(Verdict.FAILED, "a development-mode build marker was found in a fetched script")
+        return CheckResult(
+            Verdict.FAILED, "a development-mode build marker was found in a fetched script"
+        )
     return CheckResult(Verdict.PASSED, "no development-mode build marker found")
 
 
@@ -255,12 +269,14 @@ CHECK_NO_DEV_BUILD_MARKER = Check(
         confidence=Confidence.INDICATED,
         weight=2,
         tier_required=Tier.PASSIVE,
-        references=["https://react.dev/reference/react-dom/client/hydrateRoot#minifying-and-avoiding-development-builds-in-production"],
+        references=[
+            "https://react.dev/reference/react-dom/client/hydrateRoot#minifying-and-avoiding-development-builds-in-production"
+        ],
         remediation_template="Ensure the production build pipeline sets NODE_ENV=production (or the framework's equivalent) before deployment.",
         false_positive_notes="Matches a small, React-centric set of known development-build string signatures; other frameworks' dev-mode markers are not covered.",
         introduced_in="0.1",
-    cwe_id="CWE-489",
-),
+        cwe_id="CWE-489",
+    ),
     evaluate=_no_dev_build_marker,
 )
 
@@ -291,8 +307,8 @@ CHECK_BOUNDED_CONSOLE_CALLS = Check(
         remediation_template="Strip debug console calls from the production build (most bundlers support this via a build plugin or a linter rule).",
         false_positive_notes="Counts raw occurrences of the call syntax across fetched scripts, including inside third-party libraries the site didn't author.",
         introduced_in="0.1",
-    cwe_id="CWE-215",
-),
+        cwe_id="CWE-215",
+    ),
     evaluate=_bounded_console_calls,
 )
 
@@ -304,7 +320,11 @@ def _no_hardcoded_internal_hostname(bundle: EvidenceBundle) -> CheckResult:
     text = _all_script_text(bundle.bundle)
     match = _INTERNAL_HOSTNAME_PATTERN.search(text)
     if match:
-        return CheckResult(Verdict.FAILED, f"an internal/staging hostname was found in a fetched script: {match.group(0)}", match.group(0))
+        return CheckResult(
+            Verdict.FAILED,
+            f"an internal/staging hostname was found in a fetched script: {match.group(0)}",
+            match.group(0),
+        )
     return CheckResult(Verdict.PASSED, "no hardcoded internal/staging hostname found")
 
 
@@ -322,8 +342,8 @@ CHECK_NO_HARDCODED_INTERNAL_HOSTNAME = Check(
         remediation_template="Remove hardcoded internal/staging URLs from production code; use environment-specific configuration instead.",
         false_positive_notes="A private IP or 'staging.'/'internal.' hostname committed intentionally for a documented local-dev fallback will misfire as a failure.",
         introduced_in="0.1",
-    cwe_id="CWE-200",
-),
+        cwe_id="CWE-200",
+    ),
     evaluate=_no_hardcoded_internal_hostname,
 )
 

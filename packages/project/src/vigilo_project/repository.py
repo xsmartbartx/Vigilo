@@ -95,15 +95,11 @@ async def list_target_ids_for_project(
     """Composes the id list `vigilo_orchestrator.service
     .count_scan_jobs_for_targets` needs — that module never imports
     `vigilo_project.orm` directly, per docs/modules.md §8."""
-    result = await session.execute(
-        select(TargetRow.id).where(TargetRow.project_id == project_id)
-    )
+    result = await session.execute(select(TargetRow.id).where(TargetRow.project_id == project_id))
     return list(result.scalars().all())
 
 
-async def list_targets_for_project(
-    session: AsyncSession, project_id: uuid.UUID
-) -> list[Target]:
+async def list_targets_for_project(session: AsyncSession, project_id: uuid.UUID) -> list[Target]:
     """Full-row sibling of `list_target_ids_for_project` above — feeds
     `GET /v1/targets`'s dashboard list view."""
     result = await session.execute(

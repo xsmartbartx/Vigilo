@@ -64,11 +64,13 @@ CHECK_HSTS_PRESENT = Check(
         confidence=Confidence.CONFIRMED,
         weight=8,
         tier_required=Tier.PASSIVE,
-        references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"],
+        references=[
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+        ],
         remediation_template="Add a `Strict-Transport-Security: max-age=31536000; includeSubDomains` response header.",
         introduced_in="0.1",
-    cwe_id="CWE-319",
-),
+        cwe_id="CWE-319",
+    ),
     evaluate=_hsts_present,
 )
 
@@ -90,7 +92,9 @@ def _hsts_max_age(bundle: EvidenceBundle) -> CheckResult:
     try:
         max_age = int(raw)
     except ValueError:
-        return CheckResult(Verdict.FAILED, f"Strict-Transport-Security max-age is not numeric: {raw!r}")
+        return CheckResult(
+            Verdict.FAILED, f"Strict-Transport-Security max-age is not numeric: {raw!r}"
+        )
 
     if max_age >= _SIX_MONTHS_SECONDS:
         return CheckResult(Verdict.PASSED, f"HSTS max-age is {max_age}s (>= 6 months)")
@@ -107,11 +111,13 @@ CHECK_HSTS_MAX_AGE = Check(
         confidence=Confidence.CONFIRMED,
         weight=4,
         tier_required=Tier.PASSIVE,
-        references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"],
+        references=[
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+        ],
         remediation_template="Set `max-age=31536000` (one year) or more on the Strict-Transport-Security header.",
         introduced_in="0.1",
-    cwe_id="CWE-319",
-),
+        cwe_id="CWE-319",
+    ),
     evaluate=_hsts_max_age,
 )
 
@@ -141,11 +147,13 @@ CHECK_HSTS_INCLUDE_SUBDOMAINS = Check(
         confidence=Confidence.CONFIRMED,
         weight=2,
         tier_required=Tier.PASSIVE,
-        references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"],
+        references=[
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+        ],
         remediation_template="Add `includeSubDomains` to the Strict-Transport-Security header.",
         introduced_in="0.1",
-    cwe_id="CWE-319",
-),
+        cwe_id="CWE-319",
+    ),
     evaluate=_hsts_include_subdomains,
 )
 
@@ -171,11 +179,13 @@ CHECK_CSP_PRESENT = Check(
         confidence=Confidence.CONFIRMED,
         weight=7,
         tier_required=Tier.PASSIVE,
-        references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy"],
+        references=[
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy"
+        ],
         remediation_template="Add a Content-Security-Policy header starting from `default-src 'self'` and widening only as needed.",
         introduced_in="0.1",
-    cwe_id="CWE-693",
-),
+        cwe_id="CWE-693",
+    ),
     evaluate=_csp_present,
 )
 
@@ -193,7 +203,9 @@ def _csp_no_unsafe_inline(bundle: EvidenceBundle) -> CheckResult:
     relevant = directives.get("script-src") or directives.get("default-src") or []
     # CSP Level 3: a nonce or hash source in the same directive makes browsers ignore
     # 'unsafe-inline', so listing it next to one is a fallback for old browsers, not a hole.
-    neutralised = any(t.lower().startswith(("'nonce-", "'sha256-", "'sha384-", "'sha512-")) for t in relevant)
+    neutralised = any(
+        t.lower().startswith(("'nonce-", "'sha256-", "'sha384-", "'sha512-")) for t in relevant
+    )
     if not neutralised and any("unsafe-inline" in token for token in relevant):
         return CheckResult(Verdict.FAILED, "CSP allows 'unsafe-inline' script execution", value)
     return CheckResult(Verdict.PASSED, "CSP does not allow unsafe-inline scripts")
@@ -209,12 +221,14 @@ CHECK_CSP_NO_UNSAFE_INLINE = Check(
         confidence=Confidence.INDICATED,
         weight=4,
         tier_required=Tier.PASSIVE,
-        references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/script-src"],
+        references=[
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/script-src"
+        ],
         remediation_template="Remove 'unsafe-inline' from script-src/default-src; use nonces or hashes for any inline scripts you need.",
         false_positive_notes="A CSP that pairs 'unsafe-inline' with a nonce or hash source in the same directive is not flagged: browsers that support CSP Level 3 ignore 'unsafe-inline' there, so it is only a fallback for old browsers.",
         introduced_in="0.1",
-    cwe_id="CWE-693",
-),
+        cwe_id="CWE-693",
+    ),
     evaluate=_csp_no_unsafe_inline,
 )
 
@@ -228,7 +242,9 @@ def _x_content_type_options(bundle: EvidenceBundle) -> CheckResult:
     if value and value.strip().lower() == "nosniff":
         return CheckResult(Verdict.PASSED, "X-Content-Type-Options: nosniff is set")
     if value:
-        return CheckResult(Verdict.FAILED, f"X-Content-Type-Options has an unexpected value: {value}", value)
+        return CheckResult(
+            Verdict.FAILED, f"X-Content-Type-Options has an unexpected value: {value}", value
+        )
     return CheckResult(Verdict.FAILED, "X-Content-Type-Options header is missing")
 
 
@@ -242,11 +258,13 @@ CHECK_X_CONTENT_TYPE_OPTIONS = Check(
         confidence=Confidence.CONFIRMED,
         weight=2,
         tier_required=Tier.PASSIVE,
-        references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options"],
+        references=[
+            "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options"
+        ],
         remediation_template="Add `X-Content-Type-Options: nosniff` to every response.",
         introduced_in="0.1",
-    cwe_id="CWE-693",
-),
+        cwe_id="CWE-693",
+    ),
     evaluate=_x_content_type_options,
 )
 
@@ -280,8 +298,8 @@ CHECK_CLICKJACKING_PROTECTION = Check(
         references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options"],
         remediation_template="Add `X-Frame-Options: DENY` (or `SAMEORIGIN`), or a CSP `frame-ancestors` directive.",
         introduced_in="0.1",
-    cwe_id="CWE-1021",
-),
+        cwe_id="CWE-1021",
+    ),
     evaluate=_clickjacking_protection,
 )
 
@@ -312,8 +330,8 @@ CHECK_REFERRER_POLICY = Check(
         references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy"],
         remediation_template="Add `Referrer-Policy: strict-origin-when-cross-origin` (or stricter).",
         introduced_in="0.1",
-    cwe_id="CWE-200",
-),
+        cwe_id="CWE-200",
+    ),
     evaluate=_referrer_policy,
 )
 
@@ -342,8 +360,8 @@ CHECK_PERMISSIONS_POLICY = Check(
         references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy"],
         remediation_template="Add a Permissions-Policy header disabling features the site doesn't use, e.g. `camera=(), microphone=(), geolocation=()`.",
         introduced_in="0.1",
-    cwe_id="CWE-693",
-),
+        cwe_id="CWE-693",
+    ),
     evaluate=_permissions_policy,
 )
 
@@ -357,7 +375,9 @@ def _server_header_no_version(bundle: EvidenceBundle) -> CheckResult:
     if not value:
         return CheckResult(Verdict.PASSED, "No Server header to leak a version from")
     if _VERSION_PATTERN.search(value):
-        return CheckResult(Verdict.FAILED, f"Server header discloses a version number: {value}", value)
+        return CheckResult(
+            Verdict.FAILED, f"Server header discloses a version number: {value}", value
+        )
     return CheckResult(Verdict.PASSED, f"Server header does not disclose a version: {value}", value)
 
 
@@ -375,8 +395,8 @@ CHECK_SERVER_NO_VERSION = Check(
         remediation_template="Configure the server/proxy to omit or generalize the Server header (no version number).",
         false_positive_notes="Some CDNs include a version-shaped string that is actually a static product identifier, not a real version signal.",
         introduced_in="0.1",
-    cwe_id="CWE-497",
-),
+        cwe_id="CWE-497",
+    ),
     evaluate=_server_header_no_version,
 )
 
@@ -405,8 +425,8 @@ CHECK_X_POWERED_BY_ABSENT = Check(
         references=["https://owasp.org/www-project-secure-headers/"],
         remediation_template="Disable the X-Powered-By header in your framework's configuration.",
         introduced_in="0.1",
-    cwe_id="CWE-497",
-),
+        cwe_id="CWE-497",
+    ),
     evaluate=_x_powered_by_absent,
 )
 
@@ -434,8 +454,8 @@ CHECK_CONTENT_TYPE_PRESENT = Check(
         references=["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type"],
         remediation_template="Set an explicit Content-Type header on every response.",
         introduced_in="0.1",
-    cwe_id="CWE-693",
-),
+        cwe_id="CWE-693",
+    ),
     evaluate=_content_type_present,
 )
 

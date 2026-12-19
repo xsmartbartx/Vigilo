@@ -18,7 +18,6 @@ from vigilo_billing.errors import QuotaExceeded, UnrecognizedWebhookEvent
 from vigilo_billing.models import Entitlements, Meter, MoREvent, Plan, PlanId, QuotaDecision
 from vigilo_billing.plans import PLANS
 from vigilo_billing.quota import consume
-from vigilo_billing.webhooks import interpret_webhook_event
 
 __all__ = [
     "PlanId",
@@ -30,7 +29,6 @@ __all__ = [
     "PLANS",
     "entitlements",
     "consume",
-    "interpret_webhook_event",
     "QuotaExceeded",
     "UnrecognizedWebhookEvent",
 ]

@@ -78,16 +78,13 @@ class Config(BaseModel):
     # Required when the API key is not scoped to an Anthropic workspace: sent as
     # the `anthropic-workspace-id` header (Console -> Settings -> Workspaces).
     anthropic_workspace_id: str | None = None
-    stripe_secret_key: str | None = None
-    stripe_webhook_secret: str | None = None
-    stripe_price_id_pro: str | None = None
-    stripe_price_id_pro_yearly: str | None = None
-    # Optional: a specific Customer Portal configuration (bpc_...); Stripe's
-    # default configuration is used when unset.
-    stripe_portal_configuration_id: str | None = None
-    # Shared with NEXORA Core (its NEXORA_SYNC_SECRET): signs the plan updates Core sends
-    # for an organisation it bills. Unset = POST /v1/internal/org-plan is disabled (404).
+    # Plans are bought in the NEXORA Console; Vigilo has no billing of its own.
+    # Shared with NEXORA Core (its VIGILO_SYNC_SECRET or NEXORA_SYNC_SECRET): signs the plans
+    # Core pushes and Vigilo's hourly pull. Unset = POST /v1/internal/org-plan is disabled
+    # (404) and the pull is off.
     nexora_sync_secret: str | None = None
+    # Core's API, for the hourly pull of every organisation's plan.
+    nexora_api_url: str = "https://api.onenexora.com"
     # Where an organisation billed by Core is sent to manage its plan.
     nexora_console_billing_url: str = "https://console.onenexora.com/billing"
     # The platform owner (VIGILO_OWNER_CLERK_USER_IDS, comma-separated Clerk user IDs, normally
@@ -162,12 +159,8 @@ def config() -> Config:
         # `or`, not a get() default: compose passes an unset variable as "".
         anthropic_model=os.environ.get("ANTHROPIC_MODEL") or "claude-haiku-4-5",
         anthropic_workspace_id=os.environ.get("ANTHROPIC_WORKSPACE_ID") or None,
-        stripe_secret_key=os.environ.get("STRIPE_SECRET_KEY"),
-        stripe_webhook_secret=os.environ.get("STRIPE_WEBHOOK_SECRET"),
-        stripe_price_id_pro=os.environ.get("STRIPE_PRICE_ID_PRO"),
-        stripe_price_id_pro_yearly=os.environ.get("STRIPE_PRICE_ID_PRO_YEARLY"),
-        stripe_portal_configuration_id=os.environ.get("STRIPE_PORTAL_CONFIGURATION_ID"),
         nexora_sync_secret=os.environ.get("NEXORA_SYNC_SECRET") or None,
+        nexora_api_url=os.environ.get("NEXORA_API_URL") or "https://api.onenexora.com",
         nexora_console_billing_url=os.environ.get("NEXORA_CONSOLE_BILLING_URL")
         or "https://console.onenexora.com/billing",
     )

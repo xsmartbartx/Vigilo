@@ -10,11 +10,9 @@ import type {
   ApiKeyResponse,
   AuditPageResponse,
   BrandingProfileResponse,
-  BillingSummaryResponse,
-  CheckoutResponse,
   DeleteAccountResponse,
   DeletionBlocker,
-  PortalResponse,
+  OrgPlanResponse,
   MonitorResponse,
   OrgInviteCreateResponse,
   OrgInviteResponse,
@@ -309,24 +307,8 @@ export const api = {
 
   listPlans: () => request<PlanResponse[]>("/v1/plans"),
 
-  createCheckout: (
-    planId: string,
-    interval: "month" | "year",
-    token: string,
-    orgId?: string | null,
-  ) =>
-    request<CheckoutResponse>("/v1/billing/checkout", {
-      method: "POST",
-      token,
-      orgId,
-      body: JSON.stringify({ plan_id: planId, interval }),
-    }),
-
-  getBillingSummary: (token: string, orgId?: string | null) =>
-    request<BillingSummaryResponse>("/v1/billing/summary", { token, orgId }),
-
-  createPortal: (token: string, orgId?: string | null) =>
-    request<PortalResponse>("/v1/billing/portal", { method: "POST", token, orgId }),
+  getOrgPlan: (token: string, orgId?: string | null) =>
+    request<OrgPlanResponse>("/v1/billing/plan", { token, orgId }),
 
   createApiKey: (name: string, scopes: string[], token: string, orgId?: string | null) =>
     request<ApiKeyCreateResponse>("/v1/me/api-keys", {

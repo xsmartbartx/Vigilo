@@ -27,9 +27,7 @@ async def test_submit_scan_sends_the_bearer_token_and_body():
         captured["body"] = request.content.decode()
         return httpx.Response(202, json={"scan_job_id": "abc", "status": "authorized"})
 
-    result = await submit_scan(
-        "https://example.com", transport=httpx.MockTransport(handler)
-    )
+    result = await submit_scan("https://example.com", transport=httpx.MockTransport(handler))
 
     assert captured["url"] == "https://vigilo.example.com/public/v1/scans"
     assert captured["auth"] == "Bearer vglo_test_key"

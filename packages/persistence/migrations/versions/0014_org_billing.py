@@ -24,7 +24,9 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.add_column("organizations", sa.Column("billing_customer_id", sa.String(length=64), nullable=True))
+    op.add_column(
+        "organizations", sa.Column("billing_customer_id", sa.String(length=64), nullable=True)
+    )
     op.create_unique_constraint(
         op.f("uq_organizations_billing_customer_id"), "organizations", ["billing_customer_id"]
     )
@@ -36,5 +38,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_column("subscriptions", "provider_event_created")
-    op.drop_constraint(op.f("uq_organizations_billing_customer_id"), "organizations", type_="unique")
+    op.drop_constraint(
+        op.f("uq_organizations_billing_customer_id"), "organizations", type_="unique"
+    )
     op.drop_column("organizations", "billing_customer_id")

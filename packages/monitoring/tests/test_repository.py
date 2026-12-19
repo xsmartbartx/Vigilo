@@ -41,9 +41,7 @@ async def test_create_monitor_is_idempotent_by_target(db_session: AsyncSession) 
     now = datetime.now(UTC)
 
     first = await create_monitor(db_session, target_id, account_id, 168, now + timedelta(hours=168))
-    second = await create_monitor(
-        db_session, target_id, account_id, 24, now + timedelta(hours=24)
-    )
+    second = await create_monitor(db_session, target_id, account_id, 24, now + timedelta(hours=24))
 
     assert second.id == first.id
     assert second.cadence_hours == 24

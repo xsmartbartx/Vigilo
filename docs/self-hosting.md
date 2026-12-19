@@ -9,7 +9,7 @@ is the same application that runs as the hosted product, packaged for an
 operator who wants to run it on their own infrastructure instead.
 
 This is a self-managed deployment, not a managed one: you own upgrades,
-backups, TLS termination, and the Clerk/Stripe/Postmark/Anthropic accounts
+backups, TLS termination, and the Clerk/Postmark/Anthropic accounts
 those integrations call out to.
 
 ## Requirements
@@ -28,12 +28,11 @@ those integrations call out to.
     prompts. Reports render with template-based remediation text without
     it (`docs/adr/ADR-0004-llm-boundary.md`'s hard availability
     requirement).
-  - [Stripe](https://stripe.com) — checkout and subscription billing for
-    the Vigilo Pro plan (monthly and yearly). Every organisation is on the
-    Free plan without it; the checkout endpoint raises a clear config error
-    if called with it unset, since unlike email/LLM there's no safe fallback
-    for processing a payment. Billing is **per organisation**: each
-    organisation has its own subscription and Stripe customer.
+  - [NEXORA](https://onenexora.com) — billing. Vigilo has no checkout of
+    its own: the Pro plan is bought in the NEXORA Console for a NEXORA
+    organisation, and NEXORA Core tells Vigilo the plan (a signed push plus
+    an hourly pull by the scanner worker, both with `NEXORA_SYNC_SECRET`).
+    Without it every organisation is on the Free plan.
   - [Sentry](https://sentry.io) — error tracking for the API and scanner.
     Off unless `SENTRY_DSN` is set; when on, it sends no request bodies,
     headers, cookies, query strings, one-time link tokens or personal data.
@@ -60,7 +59,7 @@ docker compose -f docker-compose.self-host.yml exec api \
 
 `docker-compose.self-host.yml` wires Postgres/Redis/MinIO's internal
 addresses for you — you only need to set the variables in `.env.example`'s
-`STRIPE_*`/`CLERK_*`/`POSTMARK_*`/`ANTHROPIC_*`/`SENTRY_*` sections, plus these three
+`NEXORA_*`/`CLERK_*`/`POSTMARK_*`/`ANTHROPIC_*`/`SENTRY_*` sections, plus these three
 build-time variables that `apps/web`'s image needs (see below):
 
 | Variable | Used by | Notes |
@@ -74,7 +73,7 @@ build-time variables that `apps/web`'s image needs (see below):
 | `OBJECT_STORE_SECRET_KEY` | minio, api, scanner | Same. |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM_ADDRESS` | api, scanner | Optional (see above). |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | api, scanner | Optional (see above). |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_PRO`, `STRIPE_PRICE_ID_PRO_YEARLY`, `STRIPE_PORTAL_CONFIGURATION_ID` | api | Optional (see above). Create the Pro monthly and yearly prices in Stripe, add a webhook endpoint at `https://<API_DOMAIN>/v1/billing/webhook` for `customer.subscription.created`, `.updated` and `.deleted`, and use that endpoint's signing secret. Use test keys until you have made and refunded one real purchase. |
+| `NEXORA_SYNC_SECRET`, `NEXORA_API_URL`, `NEXORA_CONSOLE_BILLING_URL` | api, scanner | Optional (see above). The secret is shared with NEXORA Core (its `VIGILO_SYNC_SECRET`); without it every organisation is on Free. |
 | `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE` | api, scanner | Optional: error tracking, off unless `SENTRY_DSN` is set. |
 | `WEB_APP_URL` | api, scanner | The web app's origin — `apps/scanner`'s ARQ worker navigates here with Playwright to render a scan's report page to PDF. Must be `https://` + `WEB_DOMAIN` in production (see below); apps/api's CORS check is an exact origin-string match. |
 | `WEB_DOMAIN`, `API_DOMAIN` | caddy | Production only — see "Production VPS deployment" below. Leave unset for local-only self-hosting. |

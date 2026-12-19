@@ -55,15 +55,11 @@ async def generate_remediation_text(
         raise LlmProviderError("Anthropic request failed") from exc
 
     if response.status_code >= 400:
-        raise LlmProviderError(
-            "Anthropic rejected the request", status_code=response.status_code
-        )
+        raise LlmProviderError("Anthropic rejected the request", status_code=response.status_code)
 
     try:
         body = response.json()
-        text = "".join(
-            block["text"] for block in body["content"] if block.get("type") == "text"
-        )
+        text = "".join(block["text"] for block in body["content"] if block.get("type") == "text")
     except (ValueError, KeyError, TypeError) as exc:
         raise LlmProviderError("Anthropic response had no usable text content") from exc
 

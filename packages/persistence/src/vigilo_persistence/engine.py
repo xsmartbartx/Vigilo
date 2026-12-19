@@ -41,7 +41,5 @@ def get_engine() -> AsyncEngine:
     """
     cfg = config()
     if not cfg.database_url:
-        raise StructuredError(
-            ErrorCode.CONFIGURATION_ERROR, "DATABASE_URL is not set"
-        )
+        raise StructuredError(ErrorCode.CONFIGURATION_ERROR, "DATABASE_URL is not set")
     return create_async_engine(_to_asyncpg_url(cfg.database_url), pool_pre_ping=True)
