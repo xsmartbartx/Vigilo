@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Request
 
-from vigilo_api.deps import QueueDep, SessionDep
+from vigilo_api.deps import OptionalAccountDep, QueueDep, SessionDep
 from vigilo_api.scan_throttle import enforce_scan_limits
 from vigilo_api.schemas import ScanStatusResponse, ScanSubmission, ScanSubmissionResponse
 from vigilo_billing import Meter, QuotaExceeded, consume, entitlements
@@ -57,6 +57,7 @@ async def submit_scan(
     request: Request,
     session: SessionDep,
     queue: QueueDep,
+    viewer: OptionalAccountDep,
 ) -> ScanSubmissionResponse:
     await enforce_scan_limits(request, body.email)
     try:
@@ -80,7 +81,23 @@ async def submit_scan(
     ownership_proof_valid = False
     active_tier_permitted_by_plan = True
     recent_scan_count_24h = 0
-    existing_account = await get_account_by_email(session, body.email)
+    # A signed-in caller scans as themselves. Without a session, the email
+    # only selects an account nobody has signed in to yet: an account with a
+    # login has a paid allowance and verified targets that a stranger who
+    # knows the address must not be able to spend or use.
+    existing_account = viewer or await get_account_by_email(session, body.email)
+    if viewer is None and existing_account is not None and existing_account.clerk_user_id:
+        await audit(
+            session,
+            AuditEvent(
+                actor="api",
+                action="scan_denied",
+                subject=origin,
+                metadata={"reason": "sign-in required for this email"},
+            ),
+        )
+        await session.commit()
+        raise HTTPException(status_code=401, detail="sign in to scan with this email address")
     if existing_account is not None:
         existing_project = await get_or_create_default_project(session, existing_account.id)
         existing_target = await get_target_by_origin(session, existing_project.id, origin)
@@ -172,7 +189,7 @@ async def submit_scan(
                 current=scans_decision.current,
             )
 
-    account = await get_or_create_account(session, email=body.email)
+    account = existing_account or await get_or_create_account(session, email=body.email)
     project = await get_or_create_default_project(session, account.id)
     target = await create_target(session, project.id, origin)
 
