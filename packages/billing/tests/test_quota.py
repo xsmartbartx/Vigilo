@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 from vigilo_billing.entitlements import entitlements
 from vigilo_billing.models import Meter
 from vigilo_billing.quota import consume
@@ -33,13 +35,23 @@ def test_consume_denies_when_amount_would_push_over_the_limit():
 
 
 def test_consume_is_unlimited_for_a_none_limit():
-    pro = entitlements("pro")  # scans_per_month_limit = None
+    unlimited = replace(entitlements("pro"), scans_per_month_limit=None)
     decision = consume(
-        current_usage=100_000, amount=1, meter=Meter.SCANS_MONTHLY, entitlements=pro
+        current_usage=100_000, amount=1, meter=Meter.SCANS_MONTHLY, entitlements=unlimited
     )
     assert decision.allowed is True
     assert decision.limit is None
     assert decision.reason == "unlimited"
+
+
+def test_pro_scans_stop_at_the_fair_use_ceiling():
+    pro = entitlements("pro")  # scans_per_month_limit = 300
+    assert consume(
+        current_usage=299, amount=1, meter=Meter.SCANS_MONTHLY, entitlements=pro
+    ).allowed
+    assert not consume(
+        current_usage=300, amount=1, meter=Meter.SCANS_MONTHLY, entitlements=pro
+    ).allowed
 
 
 def test_consume_checks_the_scans_monthly_meter_independently_of_targets():

@@ -56,8 +56,8 @@ async def test_get_scan_status_returns_404_for_an_unknown_job(client):
 
 
 async def _upgrade_to_studio(session, account_id: uuid.UUID, email: str):
-    # Studio's scans_per_month_limit is None (unlimited) — needed so these
-    # tests can seed 21+ scan jobs without tripping the *separate*
+    # Pro's scans_per_month_limit (300) is far above the 21+ scan jobs these
+    # tests seed, so they can do it without tripping the *separate*
     # SCANS_MONTHLY billing quota before reaching the 24h abuse ceiling
     # this test is actually about.
     await upsert_subscription(

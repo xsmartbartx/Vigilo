@@ -8,7 +8,7 @@
 
 ## Facts this draft relies on (verified in the code and the Stripe setup, 2026-10-29)
 - **Plans:** Free ($0: 1 target, 3 scans a month) and Pro ($29 a month or $290 a year: 25 targets,
-  unlimited scans, active checks, daily monitoring, API, white-label reports).
+  300 on-demand scans a month, active checks, daily monitoring, API, white-label reports).
 - **Payment:** card payments through Stripe Checkout. NEXORA is the seller; Stripe is only the
   payment processor.
 - **Renewal:** subscriptions renew automatically until cancelled.
