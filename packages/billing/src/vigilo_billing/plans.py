@@ -8,7 +8,11 @@ repository connector is deferred, docs/build-roadmap.md's Phase 9 entry).
 natural ceiling, and monitored scans don't consume `scans_per_month_limit`
 (docs/build-roadmap.md's Phase 8 entry). Every plan sets `api_keys_limit`
 explicitly, including Free's `0` — the dataclass default would otherwise
-mean "unlimited".
+mean "unlimited". Pro's `scans_per_month_limit` is a fair-use ceiling on
+on-demand scans: each scan runs a worker and can call Claude for
+remediation text, so a flat $29 against unbounded scans had no cost cap
+(300 scans at about $0.01-0.02 each keeps the plan above a 65% gross margin
+alongside 25 monitored targets).
 
 Accounts still carrying a retired plan id (`builder`/`studio`/`business`)
 resolve to Free via `entitlements()`'s fail-closed fallback.
@@ -31,7 +35,7 @@ PLANS: dict[PlanId, Plan] = {
     PlanId.PRO: Plan(
         plan_id=PlanId.PRO,
         targets_limit=25,
-        scans_per_month_limit=None,
+        scans_per_month_limit=300,
         active_tier_allowed=True,
         share_links_allowed=True,
         monitoring_frequency="daily+custom",

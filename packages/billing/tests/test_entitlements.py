@@ -21,7 +21,7 @@ def test_pro_plan_includes_every_capability():
     result = entitlements("pro")
     assert result.plan_id == PlanId.PRO
     assert result.targets_limit == 25
-    assert result.scans_per_month_limit is None
+    assert result.scans_per_month_limit == 300
     assert result.active_tier_allowed is True
     assert result.share_links_allowed is True
     assert result.monitoring_frequency == "daily+custom"

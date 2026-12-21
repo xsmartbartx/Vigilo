@@ -49,7 +49,7 @@ export const PLANS: Record<ProductSlug, PlanTier[]> = {
   gateway: ladder([19, 59, 199, 599], ["100 requests / mo", "1,500 requests / mo", "12,000 requests / mo", "60,000 requests / mo", "300,000 requests / mo"]),
   vigilo: [
     { id: "free", name: "Free", monthlyUsd: 0, limit: "1 target, 3 scans / mo", perks: "Passive checks" },
-    { id: "pro", name: "Pro", monthlyUsd: 29, limit: "25 targets, unlimited scans", perks: "Active checks, daily monitoring, API, white-label reports" },
+    { id: "pro", name: "Pro", monthlyUsd: 29, limit: "25 targets, 300 scans/month", perks: "Active checks, daily monitoring, API, white-label reports" },
   ],
   neurawall: [
     { id: "community", name: "Community", monthlyUsd: 0, limit: "1 node", perks: "Self-hosted, 7-day retention" },
