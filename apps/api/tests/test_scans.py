@@ -283,3 +283,48 @@ async def test_get_scan_status_reflects_the_authorized_job(client):
     assert body["status"] == "authorized"
     assert body["target_origin"] == "https://example.com"
     assert body["score"] is None
+
+
+async def test_an_anonymous_scan_cannot_spend_a_signed_up_accounts_allowance(client):
+    """Knowing a customer's email is not enough to use their plan: once an
+    account has a login, an anonymous submission naming its email is refused
+    and nothing is charged to it."""
+    from vigilo_identity.org_repository import get_usage_count, personal_org_id
+
+    email = "signed-up-owner@example.com"
+    async with session_scope() as session:
+        account = await get_or_create_account(session, email=email, clerk_user_id="user_signed_up")
+        org_id = await personal_org_id(session, account.id)
+
+    response = await client.post(
+        "/v1/scans", json={"target_url": "https://example.com", "email": email}
+    )
+
+    assert response.status_code == 401
+    async with session_scope() as session:
+        assert await get_usage_count(session, org_id, "vigilo", "scans") == 0
+
+
+async def test_a_signed_in_scan_is_charged_to_the_caller(client):
+    """The web form sends the session when the visitor is signed in; the scan
+    is then the caller's, counted against their own plan."""
+    from vigilo_api.deps import optional_account
+    from vigilo_api.main import app
+    from vigilo_identity.org_repository import get_usage_count, personal_org_id
+
+    email = "signed-in-scanner@example.com"
+    async with session_scope() as session:
+        account = await get_or_create_account(session, email=email, clerk_user_id="user_signed_in")
+        org_id = await personal_org_id(session, account.id)
+
+    app.dependency_overrides[optional_account] = lambda: account
+    try:
+        response = await client.post(
+            "/v1/scans", json={"target_url": "https://example.com", "email": email}
+        )
+    finally:
+        app.dependency_overrides.pop(optional_account, None)
+
+    assert response.status_code == 202
+    async with session_scope() as session:
+        assert await get_usage_count(session, org_id, "vigilo", "scans") == 1

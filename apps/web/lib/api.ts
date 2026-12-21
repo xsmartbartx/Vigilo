@@ -118,9 +118,10 @@ async function request<T>(
 }
 
 export const api = {
-  submitScan: (body: { target_url: string; email: string }) =>
+  submitScan: (body: { target_url: string; email: string }, token?: string | null) =>
     request<ScanSubmissionResponse>("/v1/scans", {
       method: "POST",
+      token,
       body: JSON.stringify(body),
     }),
 
