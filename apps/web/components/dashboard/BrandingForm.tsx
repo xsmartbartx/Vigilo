@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { api, ApiError } from "../../lib/api";
 import type { BrandingProfileResponse } from "../../lib/types";
+import { Button } from "../ui";
+import { FIELD } from "../ui/field";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -58,56 +60,55 @@ export function BrandingForm({
   }
 
   return (
-    <div className="rounded-lg border border-black/10 dark:border-white/20 p-4 text-sm space-y-3">
-      <label className="block text-xs text-black/60 dark:text-white/60">
+    <div className="max-w-2xl rounded-nx-lg border border-nx-border bg-nx-bg p-4 text-sm space-y-3">
+      <label className="block text-xs text-nx-text-muted">
         Logo URL
         <input
           type="text"
           value={logoUrl}
           onChange={(e) => setLogoUrl(e.target.value)}
           placeholder="https://example.com/logo.png"
-          className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+          className={`mt-1 block w-full ${FIELD}`}
         />
       </label>
-      <label className="block text-xs text-black/60 dark:text-white/60">
+      <label className="block text-xs text-nx-text-muted">
         Primary color
         <input
           type="text"
           value={primaryColor}
           onChange={(e) => setPrimaryColor(e.target.value)}
           placeholder="#112233"
-          className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+          className={`mt-1 block w-full ${FIELD}`}
         />
       </label>
-      <label className="block text-xs text-black/60 dark:text-white/60">
+      <label className="block text-xs text-nx-text-muted">
         Footer text
         <input
           type="text"
           value={footerText}
           onChange={(e) => setFooterText(e.target.value)}
           placeholder="Provided by Acme Security"
-          className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+          className={`mt-1 block w-full ${FIELD}`}
         />
       </label>
-      <label className="block text-xs text-black/60 dark:text-white/60">
+      <label className="block text-xs text-nx-text-muted">
         Custom domain
         <input
           type="text"
           value={customDomain}
           onChange={(e) => setCustomDomain(e.target.value)}
           placeholder="reports.example.com"
-          className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+          className={`mt-1 block w-full ${FIELD}`}
         />
       </label>
 
-      <button
-        type="button"
+      <Button
+        size="sm"
         onClick={handleSave}
         disabled={busy || !canEdit}
-        className="rounded-md bg-brand-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60"
       >
         {busy ? "Saving…" : "Save"}
-      </button>
+      </Button>
 
       {saved ? <p className="text-xs text-severity-pass">Saved.</p> : null}
       {error ? <p className="text-xs text-severity-critical">{error}</p> : null}

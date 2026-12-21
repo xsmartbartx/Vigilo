@@ -6,6 +6,7 @@ import type { PlanResponse } from "../../../lib/types";
 import { UpgradeButton } from "../../../components/dashboard/UpgradeButton";
 import { BillingOverview } from "../../../components/dashboard/BillingOverview";
 import { ManageSubscriptionButton } from "../../../components/dashboard/ManageSubscriptionButton";
+import { PageHeader } from "../../../components/ui";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -74,15 +75,13 @@ export default async function DashboardBillingPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Billing</h1>
-        <p className="mt-1 text-sm text-black/60 dark:text-white/60">
-          Plan for {org.name}. Everyone in the organisation gets these limits.
-        </p>
-      </div>
+      <PageHeader
+        title="Billing"
+        description={`Plan for ${org.name}. Everyone in the organisation gets these limits.`}
+      />
 
       {!canManageBilling ? (
-        <p className="rounded-md border border-black/10 dark:border-white/20 p-3 text-sm">
+        <p className="rounded-nx-md border border-nx-border p-3 text-sm">
           Only owners and admins of {org.name} can change its plan.
         </p>
       ) : null}
@@ -90,7 +89,7 @@ export default async function DashboardBillingPage({
       {summary ? <BillingOverview summary={summary} /> : null}
 
       {checkout === "success" ? (
-        <p className="rounded-md border border-black/10 dark:border-white/20 p-3 text-sm">
+        <p className="rounded-nx-md border border-nx-border p-3 text-sm">
           Payment received — your plan updates within a minute. Refresh if it still shows Free.
         </p>
       ) : null}
@@ -106,8 +105,8 @@ export default async function DashboardBillingPage({
       >
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="border-b border-black/10 dark:border-white/20">
-              <th className="text-left py-2 pr-4 font-medium text-black/60 dark:text-white/60">
+            <tr className="border-b border-nx-border">
+              <th className="text-left py-2 pr-4 font-medium text-nx-text-muted">
                 Plan
               </th>
               {sortedPlans.map((plan) => (
@@ -119,8 +118,8 @@ export default async function DashboardBillingPage({
           </thead>
           <tbody>
             {ROWS.map((row) => (
-              <tr key={row.label} className="border-b border-black/10 dark:border-white/10">
-                <td className="py-2 pr-4 text-black/60 dark:text-white/60">{row.label}</td>
+              <tr key={row.label} className="border-b border-nx-border">
+                <td className="py-2 pr-4 text-nx-text-muted">{row.label}</td>
                 {sortedPlans.map((plan) => (
                   <td key={plan.plan_id} className="py-2 px-4">
                     {row.render(plan)}
@@ -134,7 +133,7 @@ export default async function DashboardBillingPage({
                 <td key={plan.plan_id} className="py-3 px-4">
                   {plan.plan_id === currentPlanId ? (
                     <div className="space-y-2">
-                      <span className="text-xs text-black/60 dark:text-white/65">Current plan</span>
+                      <span className="text-xs text-nx-text-muted">Current plan</span>
                       {plan.plan_id !== "free" && canManageBilling ? (
                         <ManageSubscriptionButton orgId={org.id} />
                       ) : null}
@@ -159,7 +158,7 @@ export default async function DashboardBillingPage({
         </table>
       </div>
 
-      <p className="text-xs text-black/60 dark:text-white/65 max-w-prose">
+      <p className="text-xs text-nx-text-muted max-w-prose">
         Billed monthly or yearly through Stripe. Cancel any time with &ldquo;Manage or cancel&rdquo; &mdash;
         you keep Pro until the end of the period you&rsquo;ve paid for.
       </p>
