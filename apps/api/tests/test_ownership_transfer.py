@@ -249,7 +249,7 @@ async def test_billing_and_limits_stay_with_the_organisation_through_a_transfer(
         (u["product_slug"], u["meter"]): u
         for u in (await client.get(f"/v1/orgs/{org_id}/usage")).json()
     }
-    assert usage[("vigilo", "scans")]["limit"] == 300  # Pro: the fair-use ceiling the quota enforces
+    assert usage[("vigilo", "scans")]["limit"] == 300  # Pro: the fair-use ceiling
 
 
 async def test_a_second_transfer_started_mid_way_is_refused_cleanly_not_with_a_database_error(
