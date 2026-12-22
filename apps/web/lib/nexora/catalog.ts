@@ -38,7 +38,7 @@ const ladder = (
   { id: "starter", name: "Starter", monthlyUsd: prices[0], limit: limits[1] },
   { id: "pro", name: "Pro", monthlyUsd: prices[1], limit: limits[2] },
   { id: "business", name: "Business", monthlyUsd: prices[2], limit: limits[3], perks: "Priority support" },
-  { id: "scale", name: "Scale", monthlyUsd: prices[3], limit: limits[4], perks: "Priority support and SLA" },
+  { id: "scale", name: "Scale", monthlyUsd: prices[3], limit: limits[4], perks: "Priority support" },
 ];
 
 // Annual billing: ladders get 20% off, Vigilo and NeuraWall publish explicit
@@ -55,7 +55,7 @@ export const PLANS: Record<ProductSlug, PlanTier[]> = {
     { id: "community", name: "Community", monthlyUsd: 0, limit: "1 node", perks: "Self-hosted, 7-day retention" },
     { id: "pro", name: "Pro", monthlyUsd: 149, limit: "5 nodes", perks: "7-day retention, optional Claude AI" },
     { id: "business", name: "Business", monthlyUsd: 499, limit: "25 nodes", perks: "30-day retention, Claude AI included" },
-    { id: "enterprise", name: "Enterprise", monthlyUsd: 3000, limit: "100 nodes", perks: "90-day retention, SLA" },
+    { id: "enterprise", name: "Enterprise", monthlyUsd: 3000, limit: "100 nodes", perks: "90-day retention" },
   ],
 };
 
