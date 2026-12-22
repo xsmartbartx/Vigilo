@@ -5,10 +5,10 @@ import { brand } from "../lib/brand";
 export function AuthPageHeader() {
   return (
     <header className="flex flex-col items-center gap-1 text-center">
-      <Link href="/" className="text-xl font-semibold">
+      <Link href="/" className="text-xl font-semibold tracking-tight">
         {brand.name}
       </Link>
-      <Link href="/" className="text-xs text-black/60 underline underline-offset-2 dark:text-white/60">
+      <Link href="/" className="text-xs text-nx-text-muted underline underline-offset-2">
         &larr; Back to {brand.name}
       </Link>
     </header>

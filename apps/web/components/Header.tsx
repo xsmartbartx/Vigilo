@@ -16,7 +16,7 @@ export function Header({
   return (
     <>
       <GlobalBar />
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 border-b border-black/10 dark:border-white/10">
+      <header className="nexora-app flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 border-b border-black/10 dark:border-white/10">
         <Link href={href} className="font-semibold">
           {name ?? brand.name}
         </Link>

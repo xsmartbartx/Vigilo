@@ -101,3 +101,68 @@ body {
   --clerk-color-warning: var(--nx-warning);
   --clerk-border-radius: var(--nx-radius-md);
 }
+
+/*
+ * The signed-in, sign-in and sign-up pages use the NEXORA Console's colours: same token names,
+ * NEXORA values (public/nexora-chrome/nexora-chrome.css). The public pages keep Vigilo's palette.
+ * Set on the root, not on .nexora-app, because Clerk's menus and dialogs open outside of it.
+ */
+:root:has(.nexora-app) {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(240 7.9% 12.4%);
+  --color-primary: hsl(216.4 91.2% 44.3%);
+  --color-accent: hsl(216.4 91.2% 44.3%);
+  --nx-bg: hsl(0 0% 100%);
+  --nx-surface: hsl(220 17.6% 96.7%);
+  --nx-border: hsl(222.9 12.3% 88.8%);
+  --nx-border-input: hsl(221.5 5.5% 53.5%);
+  --nx-text: hsl(240 7.9% 12.4%);
+  --nx-text-muted: hsl(226.7 4.2% 41.8%);
+  --nx-accent: hsl(216.4 91.2% 44.3%);
+  --nx-link: hsl(216.4 91.2% 44.3%);
+  --nx-accent-soft: hsl(221.1 70.4% 94.7%);
+  --nx-on-accent-soft: hsl(215.3 100% 39%);
+}
+
+:root[data-nx-theme="dark"]:has(.nexora-app) {
+  --background: hsl(240 12% 4.9%);
+  --foreground: hsl(220 13% 95.5%);
+  --color-primary: hsl(219.1 86.8% 55.3%);
+  --color-accent: hsl(216.6 100% 67.8%);
+  --nx-bg: hsl(240 12% 4.9%);
+  --nx-surface: hsl(228 11.1% 8.8%);
+  --nx-border: hsl(231.4 7.4% 18.6%);
+  --nx-border-input: hsl(221.5 5.6% 45.7%);
+  --nx-text: hsl(220 13% 95.5%);
+  --nx-text-muted: hsl(223.6 6.4% 66.1%);
+  --nx-accent: hsl(219.1 86.8% 55.3%);
+  --nx-link: hsl(216.6 100% 67.8%);
+  --nx-accent-soft: hsl(220 47% 16.3%);
+  --nx-on-accent-soft: hsl(216.6 100% 67.8%);
+}
+
+/* Clerk draws the edges of fields and of "Continue with Google" so faintly that they disappear. */
+:root:has(.nexora-app) :is(.cl-formFieldInput, .cl-socialButtonsBlockButton) {
+  box-shadow: 0 0 0 1px var(--nx-border-input);
+}
+
+:root:has(.nexora-app) :is(.cl-formFieldInput, .cl-socialButtonsBlockButton):hover {
+  box-shadow: 0 0 0 1px var(--nx-text-muted);
+}
+
+:root:has(.nexora-app) :is(.cl-formFieldInput, .cl-socialButtonsBlockButton):is(:focus, :focus-visible) {
+  box-shadow:
+    0 0 0 1px var(--nx-accent),
+    0 0 0 4px color-mix(in srgb, var(--nx-accent) 25%, transparent);
+}
+
+/* Clerk's links use the button colour, which is too dark for text on a dark page. */
+:root:has(.nexora-app) :is(.cl-footerActionLink, .cl-formFieldAction, .cl-formResendCodeLink, .cl-identityPreviewEditButton) {
+  color: var(--nx-link);
+}
+
+:root:has(.nexora-app) .cl-signIn-root .cl-cardBox,
+:root:has(.nexora-app) .cl-signUp-root .cl-cardBox {
+  border: 1px solid var(--nx-border);
+  box-shadow: none;
+}
