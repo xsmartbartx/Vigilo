@@ -14,7 +14,12 @@ export default async function DashboardOverviewPage() {
   }
 
   const org = await getActiveOrg();
-  const [account, targets] = await Promise.all([api.getMe(token), api.listTargets(token, org.id)]);
+  // ownerMe is a 404 for everyone but the platform owner.
+  const [account, targets, isOwner] = await Promise.all([
+    api.getMe(token),
+    api.listTargets(token, org.id),
+    api.ownerMe(token).then(() => true, () => false),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -49,6 +54,14 @@ export default async function DashboardOverviewPage() {
         >
           API keys
         </Link>
+        {isOwner ? (
+          <Link
+            href="/dashboard/owner"
+            className="rounded-md border border-black/10 dark:border-white/20 px-3 py-1.5 font-medium"
+          >
+            All organizations
+          </Link>
+        ) : null}
       </div>
     </div>
   );

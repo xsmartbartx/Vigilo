@@ -18,7 +18,7 @@ Both sell code and dependency scanning per seat or repo. Vigilo scans a live URL
 1 comment of 8, one source, from 2017 ("$100/mo" for a dependency check). Not a trend. No billing or cancellation complaints were found, so none are claimed.
 
 ## Current model (already in the product and on onenexora.com)
-- Vigilo: **Free** (1 target, 3 scans/month, passive checks) and **Pro $29/month or $290/year** (25 targets, unlimited scans, active checks, daily monitoring, API, white-label). Yearly saves $58 (about 17%, two months free is $58 exactly).
+- Vigilo: **Free** (1 target, 3 scans/month, passive checks) and **Pro $29/month or $290/year** (25 targets, 300 scans/month, active checks, daily monitoring, API, white-label). Yearly saves $58 (about 17%, two months free is $58 exactly).
 - Flat per account, not per seat. Annual 17% off.
 - Cancelling: Stripe customer portal, no email or call. Renewal reminder emails are NOT built yet.
 - Other Nexora products use a 5-tier ladder (Free, Starter, Pro, Business, Scale) with 20% annual discount (see `lib/nexora/catalog.ts`). Inconsistent with Vigilo's two tiers and 17%; pick one rule before launching a unified pricing page.

@@ -37,6 +37,39 @@ import type {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
+export interface OwnerOverview {
+  accounts: number;
+  organizations: number;
+  targets: number;
+  scans_last_30_days: number;
+}
+
+export interface OwnerOrgSummary {
+  id: string;
+  name: string;
+  slug: string;
+  personal: boolean;
+  owner_email: string | null;
+  members: number;
+  targets: number;
+  created_at: string;
+}
+
+export interface OwnerOrgList {
+  items: OwnerOrgSummary[];
+  next_offset: number | null;
+}
+
+export interface OwnerOrgDetail {
+  id: string;
+  name: string;
+  slug: string;
+  personal: boolean;
+  created_at: string;
+  members: { email: string; role: string; since: string }[];
+  targets: { origin: string; verification: string; created_at: string }[];
+}
+
 export class ApiError extends Error {
   status: number;
   body: ApiErrorBody | null;
@@ -83,9 +116,10 @@ async function request<T>(
 }
 
 export const api = {
-  submitScan: (body: { target_url: string; email: string }) =>
+  submitScan: (body: { target_url: string; email: string }, token?: string | null) =>
     request<ScanSubmissionResponse>("/v1/scans", {
       method: "POST",
+      token,
       body: JSON.stringify(body),
     }),
 
@@ -208,6 +242,19 @@ export const api = {
     }),
 
   getMe: (token: string) => request<AccountResponse>("/v1/me", { token }),
+
+  // The platform owner's routes: 404 for everyone but the pinned owner (see /v1/owner).
+  ownerMe: (token: string) => request<{ owner: true; email: string }>("/v1/owner/me", { token }),
+  ownerOverview: (token: string) => request<OwnerOverview>("/v1/owner/overview", { token }),
+  ownerOrgs: (token: string, params: { q?: string; offset?: number }) => {
+    const query = new URLSearchParams();
+    if (params.q) query.set("q", params.q);
+    if (params.offset) query.set("offset", String(params.offset));
+    const suffix = query.size ? `?${query}` : "";
+    return request<OwnerOrgList>(`/v1/owner/orgs${suffix}`, { token });
+  },
+  ownerOrg: (token: string, orgId: string) =>
+    request<OwnerOrgDetail>(`/v1/owner/orgs/${encodeURIComponent(orgId)}`, { token }),
 
   getTarget: (targetId: string, token: string) =>
     request<TargetResponse>(`/v1/targets/${targetId}`, { token }),
