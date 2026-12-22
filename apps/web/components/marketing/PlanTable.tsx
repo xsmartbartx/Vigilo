@@ -52,7 +52,7 @@ export function PlanTable({
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {tiers.map((tier) => (
           <li key={tier.id}>
-            <Card className="h-full space-y-1 p-4">
+            <Card className="h-full space-y-1">
               <h4 className="text-sm font-semibold text-nx-text">{tier.name}</h4>
               <p className="text-lg font-semibold text-nx-text">{price(slug, tier, interval)}</p>
               <p className="text-sm text-nx-text-muted">{tier.limit}</p>

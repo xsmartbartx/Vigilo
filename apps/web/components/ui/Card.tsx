@@ -6,7 +6,8 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
     <div
       {...rest}
       className={cx(
-        "rounded-nx-lg border border-nx-border bg-nx-bg p-6 shadow-nx-card",
+        // The padding has no specificity, so a table card can pass `p-0` and win.
+        "rounded-nx-lg border border-nx-border bg-nx-bg [:where(&)]:p-6 shadow-nx-card",
         className,
       )}
     />

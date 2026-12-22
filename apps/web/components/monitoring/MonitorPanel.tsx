@@ -5,6 +5,8 @@ import { useAuth } from "@clerk/nextjs";
 import { api, ApiError } from "../../lib/api";
 import type { EntitlementsResponse, MonitorResponse } from "../../lib/types";
 import { formatUtcDateTime } from "../../lib/datetime";
+import { Button } from "../ui";
+import { FIELD } from "../ui/field";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -84,9 +86,9 @@ export function MonitorPanel({
 
   if (!monitoringAllowed) {
     return (
-      <div className="rounded-lg border border-black/10 dark:border-white/10 p-4 text-sm">
+      <div className="rounded-nx-lg border border-nx-border bg-nx-bg p-4 text-sm">
         <p className="font-semibold">Monitoring</p>
-        <p className="mt-1 text-black/60 dark:text-white/60">
+        <p className="mt-1 text-nx-text-muted">
           Scheduled re-scans aren&apos;t included in the current plan.
         </p>
       </div>
@@ -94,38 +96,38 @@ export function MonitorPanel({
   }
 
   return (
-    <div className="rounded-lg border border-black/10 dark:border-white/10 p-4 text-sm space-y-3">
+    <div className="rounded-nx-lg border border-nx-border bg-nx-bg p-4 text-sm space-y-3">
       <div className="flex items-center justify-between">
         <p className="font-semibold">Monitoring</p>
         {monitor?.enabled ? (
           <span className="text-xs text-severity-pass">Active</span>
         ) : (
-          <span className="text-xs text-black/60 dark:text-white/65">Off</span>
+          <span className="text-xs text-nx-text-muted">Off</span>
         )}
       </div>
 
       {monitor?.enabled ? (
         <>
-          <p className="text-black/60 dark:text-white/60">
+          <p className="text-nx-text-muted">
             Next scheduled scan: {formatUtcDateTime(monitor.next_run_at)}
           </p>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={handleDisable}
             disabled={busy}
-            className="rounded-md border border-black/10 dark:border-white/20 px-3 py-1.5 text-xs font-medium disabled:opacity-60"
           >
             {busy ? "Working…" : "Turn off monitoring"}
-          </button>
+          </Button>
         </>
       ) : (
         <>
-          <label className="block text-xs text-black/60 dark:text-white/60">
+          <label className="block text-xs text-nx-text-muted">
             Cadence
             <select
               value={cadenceHours}
               onChange={(e) => setCadenceHours(Number(e.target.value))}
-              className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+              className={`mt-1 block w-full ${FIELD}`}
             >
               {cadenceOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -136,7 +138,7 @@ export function MonitorPanel({
           </label>
 
           <div className="grid grid-cols-2 gap-2">
-            <label className="block text-xs text-black/60 dark:text-white/60">
+            <label className="block text-xs text-nx-text-muted">
               Quiet hours start (UTC)
               <input
                 type="number"
@@ -145,10 +147,10 @@ export function MonitorPanel({
                 value={quietStart}
                 onChange={(e) => setQuietStart(e.target.value)}
                 placeholder="none"
-                className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+                className={`mt-1 block w-full ${FIELD}`}
               />
             </label>
-            <label className="block text-xs text-black/60 dark:text-white/60">
+            <label className="block text-xs text-nx-text-muted">
               Quiet hours end (UTC)
               <input
                 type="number"
@@ -157,19 +159,18 @@ export function MonitorPanel({
                 value={quietEnd}
                 onChange={(e) => setQuietEnd(e.target.value)}
                 placeholder="none"
-                className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+                className={`mt-1 block w-full ${FIELD}`}
               />
             </label>
           </div>
 
-          <button
-            type="button"
+          <Button
+            size="sm"
             onClick={handleEnable}
             disabled={busy}
-            className="rounded-md bg-brand-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60"
           >
             {busy ? "Working…" : "Turn on monitoring"}
-          </button>
+          </Button>
         </>
       )}
 

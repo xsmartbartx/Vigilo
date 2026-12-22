@@ -197,3 +197,27 @@ test("S-IN-9 account deletion asks for the exact email and does nothing without 
   await page.goto("/console");
   await expect(page.getByRole("heading", { level: 1, name: "Your products" })).toBeVisible();
 });
+
+test("S-IN-10 the menu marks the current page; on a phone it opens, closes and navigates", async ({ page }, testInfo) => {
+  await page.goto("/dashboard/targets");
+  if (testInfo.project.name === "desktop") {
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "Targets" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.locator("[aria-current=page]")).toHaveCount(1);
+    await nav.getByRole("link", { name: "Members" }).click();
+    await expect(page).toHaveURL(/\/console\/members$/);
+    await expect(nav.getByRole("link", { name: "Members" })).toHaveAttribute("aria-current", "page");
+    return;
+  }
+  const open = page.getByRole("button", { name: "Open menu" });
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await open.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(open).toBeFocused();
+  await open.click();
+  await menu.getByRole("link", { name: "Members" }).click();
+  await expect(page).toHaveURL(/\/console\/members$/);
+  await expect(menu).toBeHidden();
+});

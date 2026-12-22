@@ -2,7 +2,7 @@ import Link from "next/link";
 import { api } from "../../../lib/api";
 import { DeleteAccountForm } from "../../../components/console/DeleteAccountForm";
 import { sessionToken } from "../../../lib/nexora/data";
-import { Card } from "../../../components/ui";
+import { Card, PageHeader } from "../../../components/ui";
 
 export const metadata = { title: "Your account" };
 
@@ -13,10 +13,7 @@ export default async function AccountPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-[28px] font-bold leading-[34px] text-nx-text">Your account</h1>
-        <p className="mt-1 text-sm text-nx-text-muted">Signed in as {me.email}.</p>
-      </div>
+      <PageHeader title="Your account" description={`Signed in as ${me.email}.`} />
 
       <section aria-labelledby="delete-heading" className="space-y-4">
         <h2 id="delete-heading" className="text-xl font-semibold text-nx-text">Delete your account</h2>

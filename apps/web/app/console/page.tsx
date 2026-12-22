@@ -3,7 +3,7 @@ import { PRODUCTS } from "../../lib/nexora/catalog";
 import { NEXORA_URL } from "../../lib/site";
 import { getActiveOrg, listProductStates } from "../../lib/nexora/data";
 import { enableProduct } from "./actions";
-import { Button, ProductTile, type ProductStatus } from "../../components/ui";
+import { Button, PageHeader, ProductTile, type ProductStatus } from "../../components/ui";
 
 export default async function ConsoleHomePage() {
   const org = await getActiveOrg();
@@ -11,10 +11,10 @@ export default async function ConsoleHomePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-[28px] font-bold leading-[34px] text-nx-text">Your products</h1>
-        <p className="mt-1 text-sm text-nx-text-muted">Everything under this organisation shares one account, one bill and one set of API keys.</p>
-      </div>
+      <PageHeader
+        title="Your products"
+        description="Everything under this organisation shares one account, one bill and one set of API keys."
+      />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PRODUCTS.map((product) => {
           const state = states.find((s) => s.slug === product.slug);

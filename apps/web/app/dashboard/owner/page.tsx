@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { ApiError, api } from "../../../lib/api";
+import { Button, PageHeader, StatCard } from "../../../components/ui";
+import { FIELD } from "../../../components/ui/field";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -39,29 +41,17 @@ export default async function OwnerPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm text-black/60 dark:text-white/60">
-          Platform owner
-        </p>
-        <h1 className="text-2xl font-bold mt-1">All organizations</h1>
-        <p className="text-xs text-black/60 dark:text-white/60 mt-1">
-          Every view here is recorded in the audit trail.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Platform owner"
+        title="All organizations"
+        description="Every view here is recorded in the audit trail."
+      />
 
-      <dl className="grid grid-cols-2 gap-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-lg border border-black/10 dark:border-white/20 p-3"
-          >
-            <dt className="text-xs text-black/60 dark:text-white/60">
-              {stat.label}
-            </dt>
-            <dd className="text-xl font-semibold tabular-nums">{stat.value}</dd>
-          </div>
+          <StatCard key={stat.label} label={stat.label} value={stat.value.toLocaleString("en-US")} />
         ))}
-      </dl>
+      </div>
 
       <form className="flex gap-2" action="/dashboard/owner">
         <label htmlFor="owner-q" className="sr-only">
@@ -72,35 +62,32 @@ export default async function OwnerPage({
           name="q"
           defaultValue={q}
           placeholder="Name, slug or owner email"
-          className="flex-1 rounded-md border border-black/10 dark:border-white/20 bg-transparent px-3 py-1.5 text-sm"
+          className={`min-w-0 flex-1 ${FIELD}`}
         />
-        <button
-          type="submit"
-          className="rounded-md border border-black/10 dark:border-white/20 px-3 py-1.5 text-sm font-medium"
-        >
+        <Button type="submit" size="sm" variant="secondary">
           Search
-        </button>
+        </Button>
       </form>
 
       {orgs.items.length === 0 ? (
-        <p className="text-sm text-black/60 dark:text-white/60">
+        <p className="text-sm text-nx-text-muted">
           No organizations match.
         </p>
       ) : (
-        <ul className="divide-y divide-black/10 dark:divide-white/20 rounded-lg border border-black/10 dark:border-white/20">
+        <ul className="divide-y divide-nx-border rounded-nx-lg border border-nx-border bg-nx-bg">
           {orgs.items.map((org) => (
             <li key={org.id}>
               <Link
                 href={`/dashboard/owner/${org.id}`}
-                className="block p-3 hover:bg-black/5 dark:hover:bg-white/5"
+                className="block p-3 hover:bg-nx-surface"
               >
                 <span className="font-medium">{org.name}</span>
                 {org.personal ? (
-                  <span className="ml-2 text-xs text-black/60 dark:text-white/60">
+                  <span className="ml-2 text-xs text-nx-text-muted">
                     personal
                   </span>
                 ) : null}
-                <span className="block text-xs text-black/60 dark:text-white/60">
+                <span className="block text-xs text-nx-text-muted">
                   {org.owner_email ?? "no owner"} · {org.members} member
                   {org.members === 1 ? "" : "s"} · {org.targets} target
                   {org.targets === 1 ? "" : "s"}

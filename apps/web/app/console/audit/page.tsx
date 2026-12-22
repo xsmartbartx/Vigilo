@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ApiError } from "../../../lib/api";
 import { describeAudit } from "../../../lib/nexora/audit-labels";
 import { getActiveOrg, loadAuditPage } from "../../../lib/nexora/data";
-import { Badge, Button, Card, EmptyState } from "../../../components/ui";
+import { Badge, Button, Card, EmptyState, PageHeader } from "../../../components/ui";
 
 export const metadata = { title: "Audit log" };
 
@@ -22,10 +22,7 @@ export default async function AuditPage({
 
   if (org.role !== "owner" && org.role !== "admin") {
     return (
-      <div className="space-y-4">
-        <h1 className="text-[28px] font-bold leading-[34px] text-nx-text">Audit log</h1>
-        <p className="text-sm text-nx-text-muted">Only owners and admins of {org.name} can read its audit log.</p>
-      </div>
+      <PageHeader title="Audit log" description={`Only owners and admins of ${org.name} can read its audit log.`} />
     );
   }
 
@@ -45,12 +42,10 @@ export default async function AuditPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-[28px] font-bold leading-[34px] text-nx-text">Audit log</h1>
-        <p className="mt-1 text-sm text-nx-text-muted">
-          Who did what in {org.name}, newest first. Times are UTC. Entries cannot be edited or deleted.
-        </p>
-      </div>
+      <PageHeader
+        title="Audit log"
+        description={`Who did what in ${org.name}, newest first. Times are UTC. Entries cannot be edited or deleted.`}
+      />
 
       <form method="get" className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">

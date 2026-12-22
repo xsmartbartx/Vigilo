@@ -16,15 +16,15 @@ const COLOR_BY_TYPE: Record<AlertType, string> = {
   regressed: "text-severity-high",
   cert_expiry: "text-severity-medium",
   score_drop: "text-severity-medium",
-  scan_failed: "text-black/60 dark:text-white/60",
+  scan_failed: "text-nx-text-muted",
 };
 
 export function AlertTimeline({ alerts }: { alerts: AlertResponse[] }) {
   return (
-    <div className="rounded-lg border border-black/10 dark:border-white/10 p-4">
+    <div className="rounded-nx-lg border border-nx-border bg-nx-bg p-4">
       <p className="text-sm font-semibold mb-2">Recent alerts</p>
       {alerts.length === 0 ? (
-        <p className="text-sm text-black/60 dark:text-white/65">
+        <p className="text-sm text-nx-text-muted">
           No alerts yet — monitoring hasn&apos;t detected any changes.
         </p>
       ) : (
@@ -35,7 +35,7 @@ export function AlertTimeline({ alerts }: { alerts: AlertResponse[] }) {
                 {LABEL_BY_TYPE[alert.type] ?? alert.type}
                 {alert.fingerprint ? ` (${alert.fingerprint})` : ""}
               </span>
-              <span className="text-xs text-black/60 dark:text-white/65 whitespace-nowrap">
+              <span className="text-xs text-nx-text-muted whitespace-nowrap">
                 {formatUtcDateTime(alert.created_at)}
               </span>
             </li>

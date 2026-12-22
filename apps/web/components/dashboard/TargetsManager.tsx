@@ -5,6 +5,8 @@ import { useAuth } from "@clerk/nextjs";
 import { api, ApiError } from "../../lib/api";
 import type { TargetResponse } from "../../lib/types";
 import { TargetRow } from "./TargetRow";
+import { Button } from "../ui";
+import { FIELD } from "../ui/field";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -52,23 +54,23 @@ export function TargetsManager({
           type="text"
           value={origin}
           onChange={(e) => setOrigin(e.target.value)}
+          aria-label="Site to add"
           placeholder="https://example.com"
-          className="flex-1 rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+          className={`min-w-0 flex-1 ${FIELD}`}
         />
-        <button
-          type="button"
+        <Button
+          size="sm"
           onClick={handleAdd}
           disabled={!canAdd || busy || origin.trim() === ""}
-          className="rounded-md bg-brand-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60"
         >
           {busy ? "Adding…" : "Add target"}
-        </button>
+        </Button>
       </div>
 
       {error ? <p className="text-xs text-severity-critical">{error}</p> : null}
 
       {targets.length === 0 ? (
-        <p className="text-sm text-black/60 dark:text-white/65">No targets yet.</p>
+        <p className="text-sm text-nx-text-muted">No targets yet.</p>
       ) : (
         <ul className="space-y-2">
           {targets.map((target) => (

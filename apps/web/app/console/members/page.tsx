@@ -2,7 +2,7 @@ import { currentAccountId, getActiveOrg, listMembers, listPendingInvites } from 
 import { InviteForm } from "../../../components/console/InviteForm";
 import { MemberRow } from "../../../components/console/MemberRow";
 import { ResendInvite } from "../../../components/console/ResendInvite";
-import { Badge, Button, Card } from "../../../components/ui";
+import { Badge, Button, Card, PageHeader } from "../../../components/ui";
 import { leaveOrg, revokeInvite } from "../members-actions";
 
 export const metadata = { title: "Members" };
@@ -25,16 +25,21 @@ export default async function MembersPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-[28px] font-bold leading-[34px] text-nx-text">Members</h1>
-        <p className="mt-1 text-sm text-nx-text-muted">
-          {org.isPersonal
+      <PageHeader
+        title="Members"
+        description={
+          org.isPersonal
             ? "This is your personal workspace. You can invite people into it, or create an organisation for a team."
-            : `People with access to ${org.name}.`}
-        </p>
-      </div>
+            : `People with access to ${org.name}.`
+        }
+      />
 
-      <Card className="p-0">
+      <Card
+        tabIndex={0}
+        role="region"
+        aria-label="Members table"
+        className="relative overflow-x-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nx-accent"
+      >
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Organisation members</caption>
           <thead className="border-b border-nx-border text-nx-text-muted">

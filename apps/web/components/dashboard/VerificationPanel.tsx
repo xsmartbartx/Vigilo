@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { api, ApiError } from "../../lib/api";
 import type { TargetResponse, VerificationInitiateResponse, VerificationMethod } from "../../lib/types";
+import { Button } from "../ui";
+import { FIELD } from "../ui/field";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -73,15 +75,15 @@ export function VerificationPanel({
   }
 
   return (
-    <div className="mt-2 rounded-md border border-black/10 dark:border-white/20 p-3 text-xs space-y-2">
+    <div className="mt-2 rounded-nx-md border border-nx-border p-3 text-xs space-y-2">
       {!proof ? (
         <>
-          <label className="block text-black/60 dark:text-white/60">
+          <label className="block text-nx-text-muted">
             Verification method
             <select
               value={method}
               onChange={(e) => setMethod(e.target.value as VerificationMethod)}
-              className="mt-1 block w-full rounded-md border border-black/10 dark:border-white/20 bg-transparent px-2 py-1.5 text-sm"
+              className={`mt-1 block w-full ${FIELD}`}
             >
               {METHODS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -90,28 +92,27 @@ export function VerificationPanel({
               ))}
             </select>
           </label>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={handleGetInstructions}
             disabled={busy}
-            className="rounded-md border border-black/10 dark:border-white/20 px-3 py-1.5 text-xs font-medium disabled:opacity-60"
           >
             {busy ? "Working…" : "Get verification instructions"}
-          </button>
+          </Button>
         </>
       ) : (
         <>
-          <p className="break-words rounded bg-black/5 dark:bg-white/10 px-3 py-2 font-mono">
+          <p className="break-words rounded bg-nx-surface px-3 py-2 font-mono">
             {proof.instructions}
           </p>
-          <button
-            type="button"
+          <Button
+            size="sm"
             onClick={handleCheckNow}
             disabled={busy}
-            className="rounded-md bg-brand-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60"
           >
             {busy ? "Checking…" : "Check now"}
-          </button>
+          </Button>
         </>
       )}
 
