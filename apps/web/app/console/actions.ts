@@ -34,6 +34,8 @@ async function returnPath(): Promise<string> {
   try {
     const path = referer ? new URL(referer).pathname : "";
     if (path.startsWith("/console") || path.startsWith("/dashboard")) return path;
+    // A target belongs to one organisation: after a switch, show the new one's list.
+    if (path.startsWith("/targets")) return "/dashboard/targets";
   } catch {
     // malformed Referer: fall through
   }

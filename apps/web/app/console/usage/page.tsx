@@ -1,6 +1,6 @@
 import { PRODUCTS } from "../../../lib/nexora/catalog";
 import { getActiveOrg, listUsage } from "../../../lib/nexora/data";
-import { Card, EmptyState, UsageMeter } from "../../../components/ui";
+import { Card, EmptyState, PageHeader, UsageMeter } from "../../../components/ui";
 
 export default async function UsagePage() {
   const org = await getActiveOrg();
@@ -8,7 +8,7 @@ export default async function UsagePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[28px] font-bold leading-[34px] text-nx-text">Usage</h1>
+      <PageHeader title="Usage" description={`What ${org.name} has used in this period.`} />
       {rows.length === 0 ? (
         <EmptyState title="Nothing used yet" body="Enable a product and run something. Meters appear here as soon as there is usage." />
       ) : (

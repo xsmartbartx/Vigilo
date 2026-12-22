@@ -2,6 +2,7 @@
 // to the caller's Clerk session. The active org is remembered in a cookie,
 // but the cookie is only a preference: it is honoured only if the id is in
 // the caller's own org list, and the API re-checks membership on every call.
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
@@ -54,7 +55,8 @@ export async function sessionToken(): Promise<string> {
   return token;
 }
 
-export async function listMyOrgs(): Promise<Org[]> {
+// Cached for one request: the layout and the page both ask for it.
+export const listMyOrgs = cache(async (): Promise<Org[]> => {
   const orgs = await api.listOrgs(await sessionToken());
   return orgs.map((o) => ({
     id: o.org_id,
@@ -65,6 +67,14 @@ export async function listMyOrgs(): Promise<Org[]> {
     entitlements: o.entitlements,
     isClaimed: o.is_claimed ?? false,
   }));
+});
+
+/** The API answers 404 to everyone but the platform owner; it also guards every owner read. */
+export async function isPlatformOwner(): Promise<boolean> {
+  return api.ownerMe(await sessionToken()).then(
+    () => true,
+    () => false,
+  );
 }
 
 export async function getActiveOrg(): Promise<Org> {

@@ -15,7 +15,7 @@ function colorForScore(score: number): string {
 export function ScoreHistoryChart({ scores }: { scores: ScoreHistoryEntry[] }) {
   if (scores.length === 0) {
     return (
-      <div className="rounded-lg border border-black/10 dark:border-white/10 p-4 text-sm text-black/60 dark:text-white/65">
+      <div className="rounded-nx-lg border border-nx-border bg-nx-bg p-4 text-sm text-nx-text-muted">
         No score history yet — it fills in as scheduled scans complete.
       </div>
     );
@@ -40,7 +40,7 @@ export function ScoreHistoryChart({ scores }: { scores: ScoreHistoryEntry[] }) {
   const last = chronological[chronological.length - 1];
 
   return (
-    <div className="rounded-lg border border-black/10 dark:border-white/10 p-4">
+    <div className="rounded-nx-lg border border-nx-border bg-nx-bg p-4">
       <p className="text-sm font-semibold mb-2">Score history</p>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -66,7 +66,7 @@ export function ScoreHistoryChart({ scores }: { scores: ScoreHistoryEntry[] }) {
           <circle key={p.entry.scan_id} cx={p.x} cy={p.y} r={3.5} fill={colorForScore(p.entry.score)} />
         ))}
       </svg>
-      <div className="flex justify-between text-xs text-black/60 dark:text-white/65 mt-1">
+      <div className="flex justify-between text-xs text-nx-text-muted mt-1">
         <span>{formatUtcDate(first.created_at)}</span>
         <span>{formatUtcDate(last.created_at)}</span>
       </div>

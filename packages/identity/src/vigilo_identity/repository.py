@@ -10,9 +10,10 @@ from __future__ import annotations
 import hashlib
 import secrets
 import uuid
+from collections.abc import Collection
 from datetime import UTC, datetime
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -144,8 +145,19 @@ async def apply_core_plan(
 ) -> None:
     """Idempotent: one subscription row per organisation, keyed `nexora-core:<org id>`;
     `free` closes it, anything else opens it. `account_id` is the organisation's creator,
-    who stands in for "who paid"."""
+    who stands in for "who paid". Once Core has spoken it is the only authority, so a
+    subscription left from when Vigilo sold plans itself is closed."""
     paid = plan_id != "free"
+    await session.execute(
+        update(SubscriptionRow)
+        .where(
+            SubscriptionRow.org_id == org.id,
+            SubscriptionRow.product_slug == "vigilo",
+            SubscriptionRow.provider != CORE_PROVIDER,
+            SubscriptionRow.status == "active",
+        )
+        .values(status="canceled")
+    )
     await upsert_subscription(
         session,
         org.created_by,
@@ -205,10 +217,12 @@ async def apply_core_plan_list(
     session: AsyncSession,
     plans: list[tuple[str, str, bool, datetime | None]],
     as_of: int,
+    keep: Collection[str] = (),
 ) -> tuple[int, int]:
     """Core's full list as of `as_of`, as (clerk org id, plan, complimentary, period end):
     every listed organisation gets its plan and every other one Core told us about drops
-    to free. An update pushed after `as_of` wins. Returns (applied, freed)."""
+    to free, except those in `keep`. An update pushed after `as_of` wins. Returns
+    (applied, freed)."""
     applied = 0
     for clerk_org_id, plan_id, complimentary, period_end in plans:
         ok, _ = await set_org_plan_from_core(
@@ -220,7 +234,7 @@ async def apply_core_plan_list(
             current_period_end=period_end,
         )
         applied += ok
-    listed = {p[0] for p in plans}
+    listed = {p[0] for p in plans} | set(keep)
     stale = await session.execute(
         select(CoreOrgPlanRow.clerk_org_id).where(
             CoreOrgPlanRow.plan_id != "free", CoreOrgPlanRow.as_of <= as_of
@@ -232,6 +246,12 @@ async def apply_core_plan_list(
             continue
         ok, _ = await set_org_plan_from_core(session, clerk_org_id, "free", as_of=as_of)
         freed += ok
+    # The list also confirms who is free, so an older update that arrives late stays ignored.
+    await session.execute(
+        update(CoreOrgPlanRow)
+        .where(CoreOrgPlanRow.plan_id == "free", CoreOrgPlanRow.as_of < as_of)
+        .values(as_of=as_of)
+    )
     return applied, freed
 
 

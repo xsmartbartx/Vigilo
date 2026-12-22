@@ -49,6 +49,10 @@ async def fetch_core_plans(
         entitlements = resp.json()["entitlements"]
     except (ValueError, KeyError, TypeError) as exc:
         raise CorePullError("NEXORA Core sent an unexpected body") from exc
-    if not isinstance(entitlements, list):
+    # An entry without an organisation id makes the list unusable: whoever it was about would
+    # look absent and drop to free.
+    if not isinstance(entitlements, list) or not all(
+        isinstance(e, dict) and isinstance(e.get("org_id"), str) for e in entitlements
+    ):
         raise CorePullError("NEXORA Core sent an unexpected body")
-    return [e for e in entitlements if isinstance(e, dict)]
+    return entitlements

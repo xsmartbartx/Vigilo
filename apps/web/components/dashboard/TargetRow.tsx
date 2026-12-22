@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { TargetResponse } from "../../lib/types";
+import { Badge } from "../ui";
 import { VerificationPanel } from "./VerificationPanel";
 
 export function TargetRow({
@@ -16,13 +17,13 @@ export function TargetRow({
   const isActive = target.verification_status === "active";
 
   return (
-    <li className="rounded-lg border border-black/10 dark:border-white/20 p-4 text-sm space-y-1">
+    <li className="rounded-nx-lg border border-nx-border bg-nx-bg p-4 text-sm space-y-1">
       <div className="flex items-center justify-between">
         <span className="break-all">{target.origin}</span>
         {isActive ? (
-          <span className="text-xs text-severity-pass">Verified</span>
+          <Badge tone="success">Verified</Badge>
         ) : (
-          <span className="text-xs text-black/60 dark:text-white/65">Unverified</span>
+          <Badge>Unverified</Badge>
         )}
       </div>
 

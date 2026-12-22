@@ -349,9 +349,11 @@ async def sync_core_plans_job(ctx: dict[str, Any], *, transport: Any = None) -> 
         )
         return
     plans: list[tuple[str, str, bool, datetime | None]] = []
+    unknown: set[str] = set()
     for e in entries:
         org_id, plan_id, period_end = e.get("org_id"), e.get("plan_id"), e.get("current_period_end")
-        if not isinstance(org_id, str) or plan_id not in _PLAN_IDS:
+        if plan_id not in _PLAN_IDS:  # a plan this version does not know: keep the current one
+            unknown.add(org_id)
             continue
         plans.append(
             (
@@ -362,7 +364,7 @@ async def sync_core_plans_job(ctx: dict[str, Any], *, transport: Any = None) -> 
             )
         )
     async with session_scope() as session:
-        applied, freed = await apply_core_plan_list(session, plans, as_of)
+        applied, freed = await apply_core_plan_list(session, plans, as_of, keep=unknown)
     log(
         LogEvent(
             event="billing.core_pull_completed",

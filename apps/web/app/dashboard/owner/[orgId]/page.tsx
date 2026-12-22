@@ -32,12 +32,12 @@ export default async function OwnerOrgPage({
       <div>
         <Link
           href="/dashboard/owner"
-          className="text-sm text-black/60 dark:text-white/60 hover:underline"
+          className="text-sm text-nx-text-muted hover:underline"
         >
           All organizations
         </Link>
-        <h1 className="text-2xl font-bold mt-1">{org.name}</h1>
-        <p className="text-xs text-black/60 dark:text-white/60 mt-1">
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{org.name}</h1>
+        <p className="text-xs text-nx-text-muted mt-1">
           {org.slug} · created{" "}
           {new Date(org.created_at).toLocaleDateString("en-GB")}
           {org.personal ? " · personal" : ""}
@@ -46,11 +46,11 @@ export default async function OwnerOrgPage({
 
       <section className="space-y-2">
         <h2 className="font-semibold">Members</h2>
-        <ul className="divide-y divide-black/10 dark:divide-white/20 rounded-lg border border-black/10 dark:border-white/20 text-sm">
+        <ul className="divide-y divide-nx-border rounded-nx-lg border border-nx-border bg-nx-bg text-sm">
           {org.members.map((member) => (
             <li key={member.email} className="flex justify-between p-3">
               <span>{member.email}</span>
-              <span className="capitalize text-black/60 dark:text-white/60">
+              <span className="capitalize text-nx-text-muted">
                 {member.role}
               </span>
             </li>
@@ -61,15 +61,15 @@ export default async function OwnerOrgPage({
       <section className="space-y-2">
         <h2 className="font-semibold">Targets</h2>
         {org.targets.length === 0 ? (
-          <p className="text-sm text-black/60 dark:text-white/60">
+          <p className="text-sm text-nx-text-muted">
             No targets yet.
           </p>
         ) : (
-          <ul className="divide-y divide-black/10 dark:divide-white/20 rounded-lg border border-black/10 dark:border-white/20 text-sm">
+          <ul className="divide-y divide-nx-border rounded-nx-lg border border-nx-border bg-nx-bg text-sm">
             {org.targets.map((target) => (
               <li key={target.origin} className="flex justify-between p-3">
                 <span className="break-all">{target.origin}</span>
-                <span className="text-black/60 dark:text-white/60">
+                <span className="text-nx-text-muted">
                   {target.verification}
                 </span>
               </li>

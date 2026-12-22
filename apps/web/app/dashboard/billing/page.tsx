@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { api } from "../../../lib/api";
 import { getActiveOrg } from "../../../lib/nexora/data";
 import type { PlanResponse } from "../../../lib/types";
+import { PageHeader } from "../../../components/ui";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
 
@@ -68,7 +69,7 @@ export default async function DashboardBillingPage() {
   // The plan belongs to the active organisation, not to the person.
   const [org, plans] = await Promise.all([getActiveOrg(), api.listPlans()]);
   const current = await api.getOrgPlan(token, org.id);
-  const currentPlanId = org.entitlements.plan_id;
+  const currentPlanId = current.plan_id;
   const canManageBilling = org.role === "owner" || org.role === "admin";
   const sortedPlans = PLAN_ORDER.map((id) => plans.find((plan) => plan.plan_id === id)).filter(
     (plan): plan is PlanResponse => plan !== undefined,
@@ -76,21 +77,19 @@ export default async function DashboardBillingPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Billing</h1>
-        <p className="mt-1 text-sm text-black/60 dark:text-white/60">
-          Plan for {org.name}. Everyone in the organisation gets these limits.
-        </p>
-      </div>
+      <PageHeader
+        title="Billing"
+        description={`Plan for ${org.name}. Everyone in the organisation gets these limits.`}
+      />
 
       <section
         aria-labelledby="current-plan"
-        className="space-y-2 rounded-md border border-black/10 dark:border-white/20 p-4 text-sm"
+        className="space-y-2 rounded-nx-md border border-nx-border p-4 text-sm"
       >
         <h2 id="current-plan" className="text-lg font-semibold capitalize">
           {current.plan_id} plan
           {current.complimentary ? (
-            <span className="ml-2 text-xs font-normal normal-case text-black/60 dark:text-white/65">
+            <span className="ml-2 text-xs font-normal normal-case text-nx-text-muted">
               complimentary, granted by NEXORA
             </span>
           ) : null}
@@ -127,8 +126,8 @@ export default async function DashboardBillingPage() {
       >
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="border-b border-black/10 dark:border-white/20">
-              <th className="text-left py-2 pr-4 font-medium text-black/60 dark:text-white/60">
+            <tr className="border-b border-nx-border">
+              <th className="text-left py-2 pr-4 font-medium text-nx-text-muted">
                 Plan
               </th>
               {sortedPlans.map((plan) => (
@@ -140,8 +139,8 @@ export default async function DashboardBillingPage() {
           </thead>
           <tbody>
             {ROWS.map((row) => (
-              <tr key={row.label} className="border-b border-black/10 dark:border-white/10">
-                <td className="py-2 pr-4 text-black/60 dark:text-white/60">{row.label}</td>
+              <tr key={row.label} className="border-b border-nx-border">
+                <td className="py-2 pr-4 text-nx-text-muted">{row.label}</td>
                 {sortedPlans.map((plan) => (
                   <td key={plan.plan_id} className="py-2 px-4">
                     {row.render(plan)}
@@ -154,7 +153,7 @@ export default async function DashboardBillingPage() {
               {sortedPlans.map((plan) => (
                 <td key={plan.plan_id} className="py-3 px-4">
                   {plan.plan_id === currentPlanId ? (
-                    <span className="text-xs text-black/60 dark:text-white/65">Current plan</span>
+                    <span className="text-xs text-nx-text-muted">Current plan</span>
                   ) : plan.plan_id === "free" || !canManageBilling || !current.linked_to_nexora ? null : (
                     <a
                       href={current.manage_url}
@@ -170,7 +169,7 @@ export default async function DashboardBillingPage() {
         </table>
       </div>
 
-      <p className="text-xs text-black/60 dark:text-white/65 max-w-prose">
+      <p className="text-xs text-nx-text-muted max-w-prose">
         Billed monthly or yearly in the NEXORA Console, with your other NEXORA products. Cancel there any time
         &mdash; you keep Pro until the end of the period you&rsquo;ve paid for.
       </p>

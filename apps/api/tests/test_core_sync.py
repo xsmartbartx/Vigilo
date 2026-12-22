@@ -250,6 +250,60 @@ async def test_the_hourly_pull_applies_cores_list_and_frees_everyone_else(client
         assert (await session.get(CoreOrgPlanRow, other)).plan_id == "free"
 
 
+async def _pull(monkeypatch, entitlements: list) -> None:
+    import httpx
+
+    from vigilo_scanner.jobs import sync_core_plans_job
+
+    monkeypatch.setenv("NEXORA_SYNC_SECRET", SECRET)
+    config.cache_clear()
+    answer = httpx.Response(200, json={"entitlements": entitlements})
+    await sync_core_plans_job({}, transport=httpx.MockTransport(lambda r: answer))
+
+
+@pytest.mark.parametrize(
+    "entitlements", [[None], [{"plan_id": "pro"}], [{"org_id": CLERK_ORG, "plan_id": "galaxy"}]]
+)
+async def test_an_unreadable_entry_frees_nobody(client, secret, monkeypatch, entitlements):
+    org_id = await _linked_org(client)
+    body = {"clerk_org_id": CLERK_ORG, "plan_id": "pro", "as_of": int(time.time()) - 60}
+    raw, headers = _signed(body)
+    await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    await _pull(monkeypatch, entitlements)
+    assert await _plan(org_id) == "pro"
+
+
+async def test_a_late_update_older_than_the_pull_does_not_bring_a_plan_back(
+    client, secret, monkeypatch
+):
+    org_id = await _linked_org(client)
+    for plan, age in (("free", 120), ("pro", 60)):
+        if plan == "pro":
+            await _pull(monkeypatch, [])
+        body = {"clerk_org_id": CLERK_ORG, "plan_id": plan, "as_of": int(time.time()) - age}
+        raw, headers = _signed(body)
+        resp = await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    assert resp.json() == {"status": "stale"}
+    assert await _plan(org_id) is None
+
+
+async def test_core_replaces_a_subscription_vigilo_sold_itself(client, secret):
+    import uuid
+
+    from vigilo_identity.repository import upsert_subscription
+
+    org_id = await _linked_org(client)
+    async with session_scope() as session:
+        owner = await get_or_create_account(session, email="owner@example.com", clerk_user_id="u1")
+        await upsert_subscription(
+            session, owner.id, "pro", "active", "stripe", "sub_old", None, org_id=uuid.UUID(org_id)
+        )
+    assert await _plan(org_id) == "pro"
+    raw, headers = _signed({"clerk_org_id": CLERK_ORG, "plan_id": "free"})
+    await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    assert await _plan(org_id) is None
+
+
 async def test_a_failed_pull_changes_nothing(client, monkeypatch):
     import httpx
 

@@ -76,7 +76,9 @@ async def apply_org_plan(request: Request, session: SessionDep) -> dict[str, str
         plan_id,
         as_of=as_of,
         complimentary=complimentary,
-        current_period_end=datetime.fromtimestamp(period_end, UTC) if period_end else None,
+        current_period_end=(
+            datetime.fromtimestamp(period_end, UTC) if period_end is not None else None
+        ),
     )
     if not applied:
         return {"status": "stale"}
