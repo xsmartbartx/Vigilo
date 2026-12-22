@@ -150,9 +150,7 @@ async def test_run_scan_job_enqueues_a_scan_failed_alert_when_evaluating_raises(
     redis = _FakeRedis()
     await jobs.run_scan_job({"redis": redis}, str(job.id))
 
-    assert redis.enqueued == [
-        ("record_scan_failed_alert_job", (str(job.id), "evaluation failed"))
-    ]
+    assert redis.enqueued == [("record_scan_failed_alert_job", (str(job.id), "evaluation failed"))]
 
 
 async def test_run_scan_job_completes_even_when_email_delivery_fails(db_schema, monkeypatch):

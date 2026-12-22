@@ -10,11 +10,9 @@ cd "$(dirname "$0")/.."
 ./scripts/e2e-reset-db.sh
 export DATABASE_URL="postgresql://vigilo:${POSTGRES_PASSWORD:-vigilo-dev-secret}@localhost:5433/vigilo_e2e"
 export WEB_APP_URL="http://localhost:3000"
-# The browser tests must never reach a real payment provider, whatever .env holds:
-# blank every Stripe setting for the processes started here (the process
-# environment wins over --env-file). The specs expect the "not configured" error.
-export STRIPE_SECRET_KEY="" STRIPE_WEBHOOK_SECRET="" STRIPE_PRICE_ID_PRO="" \
-  STRIPE_PRICE_ID_PRO_YEARLY="" STRIPE_PORTAL_CONFIGURATION_ID=""
+# The browser tests must never reach NEXORA Core, whatever .env holds: no sync secret,
+# so the plan endpoint is off and the hourly pull is skipped.
+export NEXORA_SYNC_SECRET=""
 # The anonymous-scan throttle keeps hourly counters in Redis; repeated browser runs from one
 # address and email would trip it, so it is off for the test stack (the API tests cover it).
 export SCAN_RATE_PER_IP_PER_HOUR=0 SCAN_RATE_PER_EMAIL_PER_HOUR=0

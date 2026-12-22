@@ -13,8 +13,9 @@ export default function PricingPage() {
         <div className="max-w-2xl space-y-2">
           <h1 className="text-[40px] font-bold leading-[44px] text-nx-text">{brand.name} pricing</h1>
           <p className="text-nx-text-muted">
-            Start free. Upgrade when you want active checks, daily monitoring and the API. Cancel any time from the
-            billing page; your plan runs to the end of the period you paid for.
+            Start free. Upgrade when you want active checks, daily monitoring and the API. Plans are billed in the
+            NEXORA Console with your other NEXORA products; cancel any time and your plan runs to the end of the
+            period you paid for.
           </p>
         </div>
         <PlanTable
@@ -23,7 +24,7 @@ export default function PricingPage() {
           actions={{
             free: { href: "/#scan", label: "Scan free" },
             // Sign in (a signed-in visitor is passed straight through) and land on the billing
-            // page, where the Upgrade buttons start Stripe Checkout.
+            // page, which links to the NEXORA Console where plans are bought.
             pro: { href: "/sign-in?redirect_url=%2Fdashboard%2Fbilling", label: "Get Pro" },
           }}
         />

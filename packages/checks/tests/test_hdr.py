@@ -7,13 +7,21 @@ from vigilo_core.models import Verdict
 
 def _bundle(http: HttpObservation | None) -> EvidenceBundle:
     return EvidenceBundle(
-        bundle_id="test", target_origin="https://example.com", captured_at=datetime.now(UTC), http=http
+        bundle_id="test",
+        target_origin="https://example.com",
+        captured_at=datetime.now(UTC),
+        http=http,
     )
 
 
-def _http(headers: dict[str, str] | None = None, content_type: str | None = None) -> HttpObservation:
+def _http(
+    headers: dict[str, str] | None = None, content_type: str | None = None
+) -> HttpObservation:
     return HttpObservation(
-        url="https://example.com/", status_code=200, headers=headers or {}, content_type=content_type
+        url="https://example.com/",
+        status_code=200,
+        headers=headers or {},
+        content_type=content_type,
     )
 
 
@@ -27,7 +35,10 @@ def test_all_hdr_checks_are_inconclusive_without_http_evidence():
 
 
 def test_hsts_present():
-    assert _v(hdr.CHECK_HSTS_PRESENT, _http({"strict-transport-security": "max-age=1"})) == Verdict.PASSED
+    assert (
+        _v(hdr.CHECK_HSTS_PRESENT, _http({"strict-transport-security": "max-age=1"}))
+        == Verdict.PASSED
+    )
     assert _v(hdr.CHECK_HSTS_PRESENT, _http({})) == Verdict.FAILED
 
 
@@ -54,7 +65,10 @@ def test_hsts_include_subdomains():
 
 
 def test_csp_present():
-    assert _v(hdr.CHECK_CSP_PRESENT, _http({"content-security-policy": "default-src 'self'"})) == Verdict.PASSED
+    assert (
+        _v(hdr.CHECK_CSP_PRESENT, _http({"content-security-policy": "default-src 'self'"}))
+        == Verdict.PASSED
+    )
     assert _v(hdr.CHECK_CSP_PRESENT, _http({})) == Verdict.FAILED
 
 
@@ -71,10 +85,16 @@ def test_csp_no_unsafe_inline():
 
 
 def test_csp_unsafe_inline_beside_a_nonce_or_hash_is_ignored_by_browsers():
-    nonce = _http({"content-security-policy": "script-src 'self' 'unsafe-inline' 'nonce-abc123' 'strict-dynamic'"})
+    nonce = _http(
+        {
+            "content-security-policy": "script-src 'self' 'unsafe-inline' 'nonce-abc123' 'strict-dynamic'"
+        }
+    )
     hashed = _http({"content-security-policy": "script-src 'unsafe-inline' 'sha256-AAAA='"})
     # A nonce in a different directive does not neutralise it.
-    other = _http({"content-security-policy": "script-src 'self' 'unsafe-inline'; style-src 'nonce-abc123'"})
+    other = _http(
+        {"content-security-policy": "script-src 'self' 'unsafe-inline'; style-src 'nonce-abc123'"}
+    )
 
     assert _v(hdr.CHECK_CSP_NO_UNSAFE_INLINE, nonce) == Verdict.PASSED
     assert _v(hdr.CHECK_CSP_NO_UNSAFE_INLINE, hashed) == Verdict.PASSED
@@ -82,8 +102,14 @@ def test_csp_unsafe_inline_beside_a_nonce_or_hash_is_ignored_by_browsers():
 
 
 def test_x_content_type_options():
-    assert _v(hdr.CHECK_X_CONTENT_TYPE_OPTIONS, _http({"x-content-type-options": "nosniff"})) == Verdict.PASSED
-    assert _v(hdr.CHECK_X_CONTENT_TYPE_OPTIONS, _http({"x-content-type-options": "sniff-away"})) == Verdict.FAILED
+    assert (
+        _v(hdr.CHECK_X_CONTENT_TYPE_OPTIONS, _http({"x-content-type-options": "nosniff"}))
+        == Verdict.PASSED
+    )
+    assert (
+        _v(hdr.CHECK_X_CONTENT_TYPE_OPTIONS, _http({"x-content-type-options": "sniff-away"}))
+        == Verdict.FAILED
+    )
     assert _v(hdr.CHECK_X_CONTENT_TYPE_OPTIONS, _http({})) == Verdict.FAILED
 
 
@@ -108,7 +134,10 @@ def test_referrer_policy():
 
 
 def test_permissions_policy():
-    assert _v(hdr.CHECK_PERMISSIONS_POLICY, _http({"permissions-policy": "camera=()"})) == Verdict.PASSED
+    assert (
+        _v(hdr.CHECK_PERMISSIONS_POLICY, _http({"permissions-policy": "camera=()"}))
+        == Verdict.PASSED
+    )
     assert _v(hdr.CHECK_PERMISSIONS_POLICY, _http({})) == Verdict.FAILED
 
 

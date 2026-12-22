@@ -106,9 +106,7 @@ async def test_detect_regression_job_records_and_notifies_a_new_critical_alert(
     # Score stays within 10 points of the first scan so only the
     # new_critical event fires here, not a simultaneous score_drop — that
     # combination is covered by packages/monitoring/tests/test_diff.py.
-    second_scan = await _seed_scan(
-        target_id, [_finding("fp-new")], 95.0, "regression@example.com"
-    )
+    second_scan = await _seed_scan(target_id, [_finding("fp-new")], 95.0, "regression@example.com")
 
     delivered = {}
 

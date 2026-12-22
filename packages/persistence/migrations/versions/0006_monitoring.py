@@ -52,15 +52,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_monitors")),
     )
-    op.create_index(
-        op.f("ix_monitors_account_id"), "monitors", ["account_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_monitors_next_run_at"), "monitors", ["next_run_at"], unique=False
-    )
-    op.create_index(
-        op.f("ix_monitors_target_id"), "monitors", ["target_id"], unique=True
-    )
+    op.create_index(op.f("ix_monitors_account_id"), "monitors", ["account_id"], unique=False)
+    op.create_index(op.f("ix_monitors_next_run_at"), "monitors", ["next_run_at"], unique=False)
+    op.create_index(op.f("ix_monitors_target_id"), "monitors", ["target_id"], unique=True)
 
     op.create_table(
         "alerts",

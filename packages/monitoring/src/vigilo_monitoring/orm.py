@@ -27,9 +27,7 @@ class MonitorRow(Base):
     __tablename__ = "monitors"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    target_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("targets.id"), unique=True, index=True
-    )
+    target_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("targets.id"), unique=True, index=True)
     account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
     cadence_hours: Mapped[int] = mapped_column(Integer)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)

@@ -7,13 +7,19 @@ from vigilo_core.models import Verdict
 
 def _bundle(bundle_obs: BundleObservation | None) -> EvidenceBundle:
     return EvidenceBundle(
-        bundle_id="test", target_origin="https://example.com", captured_at=datetime.now(UTC), bundle=bundle_obs
+        bundle_id="test",
+        target_origin="https://example.com",
+        captured_at=datetime.now(UTC),
+        bundle=bundle_obs,
     )
 
 
 def _scripts(*excerpts: str) -> BundleObservation:
     return BundleObservation(
-        fetched_scripts=[FetchedScript(url=f"https://example.com/s{i}.js", excerpt=e) for i, e in enumerate(excerpts)]
+        fetched_scripts=[
+            FetchedScript(url=f"https://example.com/s{i}.js", excerpt=e)
+            for i, e in enumerate(excerpts)
+        ]
     )
 
 

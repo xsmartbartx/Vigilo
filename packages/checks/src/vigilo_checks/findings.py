@@ -17,9 +17,7 @@ def _fingerprint(check_id: str, target_origin: str) -> str:
     return digest[:16]
 
 
-def to_findings(
-    bundle: EvidenceBundle, results: list[tuple[Check, CheckResult]]
-) -> list[Finding]:
+def to_findings(bundle: EvidenceBundle, results: list[tuple[Check, CheckResult]]) -> list[Finding]:
     findings: list[Finding] = []
     for check, result in results:
         evidence = None

@@ -124,12 +124,7 @@ services:
       SENTRY_RELEASE: ${SENTRY_RELEASE:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-4-5}
       ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-      STRIPE_PRICE_ID_PRO: ${STRIPE_PRICE_ID_PRO:-}
-      STRIPE_PRICE_ID_PRO_YEARLY: ${STRIPE_PRICE_ID_PRO_YEARLY:-}
-      STRIPE_PORTAL_CONFIGURATION_ID: ${STRIPE_PORTAL_CONFIGURATION_ID:-}
-      # NEXORA Core signs the plan updates it sends for organisations it bills with this shared
+      # Billing lives in NEXORA Core. Core signs the plan updates it pushes with this shared
       # secret. Unset = POST /v1/internal/org-plan is off (404).
       NEXORA_SYNC_SECRET: ${NEXORA_SYNC_SECRET:-}
       NEXORA_CONSOLE_BILLING_URL: ${NEXORA_CONSOLE_BILLING_URL:-}
@@ -157,6 +152,9 @@ services:
       OBJECT_STORE_BUCKET: vigilo-evidence
       VIGILO_BRAND_CONFIG_PATH: /app/brand.config.json
       WEB_APP_URL: ${WEB_APP_URL:-http://web:3000}
+      # Hourly pull of every organisation's plan from NEXORA Core (billing lives there).
+      NEXORA_SYNC_SECRET: ${NEXORA_SYNC_SECRET:-}
+      NEXORA_API_URL: ${NEXORA_API_URL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}

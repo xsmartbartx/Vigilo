@@ -3,9 +3,6 @@ import { auth } from "@clerk/nextjs/server";
 import { api } from "../../../lib/api";
 import { getActiveOrg } from "../../../lib/nexora/data";
 import type { PlanResponse } from "../../../lib/types";
-import { UpgradeButton } from "../../../components/dashboard/UpgradeButton";
-import { BillingOverview } from "../../../components/dashboard/BillingOverview";
-import { ManageSubscriptionButton } from "../../../components/dashboard/ManageSubscriptionButton";
 import { PageHeader } from "../../../components/ui";
 
 const JWT_TEMPLATE = process.env.NEXT_PUBLIC_CLERK_JWT_TEMPLATE ?? "vigilo-api";
@@ -52,12 +49,17 @@ const ROWS: { label: string; render: (plan: PlanResponse) => string }[] = [
   { label: "White-label reports", render: (p) => formatBool(p.white_label_allowed) },
 ];
 
-export default async function DashboardBillingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ checkout?: string }>;
-}) {
-  const { checkout } = await searchParams;
+// Fixed to UTC so the date a customer sees does not shift with the viewer's zone.
+function day(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export default async function DashboardBillingPage() {
   const { getToken } = await auth();
   const token = await getToken({ template: JWT_TEMPLATE });
   if (!token) {
@@ -66,9 +68,9 @@ export default async function DashboardBillingPage({
 
   // The plan belongs to the active organisation, not to the person.
   const [org, plans] = await Promise.all([getActiveOrg(), api.listPlans()]);
-  const currentPlanId = org.entitlements.plan_id;
+  const current = await api.getOrgPlan(token, org.id);
+  const currentPlanId = current.plan_id;
   const canManageBilling = org.role === "owner" || org.role === "admin";
-  const summary = canManageBilling ? await api.getBillingSummary(token, org.id) : null;
   const sortedPlans = PLAN_ORDER.map((id) => plans.find((plan) => plan.plan_id === id)).filter(
     (plan): plan is PlanResponse => plan !== undefined,
   );
@@ -80,19 +82,38 @@ export default async function DashboardBillingPage({
         description={`Plan for ${org.name}. Everyone in the organisation gets these limits.`}
       />
 
-      {!canManageBilling ? (
-        <p className="rounded-nx-md border border-nx-border p-3 text-sm">
-          Only owners and admins of {org.name} can change its plan.
-        </p>
-      ) : null}
-
-      {summary ? <BillingOverview summary={summary} /> : null}
-
-      {checkout === "success" ? (
-        <p className="rounded-nx-md border border-nx-border p-3 text-sm">
-          Payment received — your plan updates within a minute. Refresh if it still shows Free.
-        </p>
-      ) : null}
+      <section
+        aria-labelledby="current-plan"
+        className="space-y-2 rounded-nx-md border border-nx-border p-4 text-sm"
+      >
+        <h2 id="current-plan" className="text-lg font-semibold capitalize">
+          {current.plan_id} plan
+          {current.complimentary ? (
+            <span className="ml-2 text-xs font-normal normal-case text-nx-text-muted">
+              complimentary, granted by NEXORA
+            </span>
+          ) : null}
+        </h2>
+        {current.current_period_end && !current.complimentary ? (
+          <p>Renews or ends {day(current.current_period_end)}.</p>
+        ) : null}
+        {!current.linked_to_nexora ? (
+          <p>
+            Plans belong to a NEXORA organisation. Switch to one (or create it) in NEXORA, then choose its Vigilo
+            plan in the NEXORA Console.
+          </p>
+        ) : canManageBilling ? (
+          <p>
+            Vigilo is billed with your other NEXORA products in the NEXORA Console. Buy, change or cancel the plan
+            there; it applies here within a minute.{" "}
+            <a href={current.manage_url} className="font-medium text-nx-link underline underline-offset-2">
+              Open billing in the NEXORA Console
+            </a>
+          </p>
+        ) : (
+          <p>Only owners and admins of {org.name} can change its plan, in the NEXORA Console.</p>
+        )}
+      </section>
 
       <h2 id="plans" className="text-xl font-semibold">
         Vigilo plans
@@ -132,24 +153,14 @@ export default async function DashboardBillingPage({
               {sortedPlans.map((plan) => (
                 <td key={plan.plan_id} className="py-3 px-4">
                   {plan.plan_id === currentPlanId ? (
-                    <div className="space-y-2">
-                      <span className="text-xs text-nx-text-muted">Current plan</span>
-                      {plan.plan_id !== "free" && canManageBilling ? (
-                        <ManageSubscriptionButton orgId={org.id} />
-                      ) : null}
-                    </div>
-                  ) : plan.plan_id === "free" || !canManageBilling ? null : (
-                    <div className="flex flex-wrap gap-2">
-                      <UpgradeButton planId={plan.plan_id} orgId={org.id} label="Upgrade monthly" />
-                      {plan.price_cents_yearly > 0 ? (
-                        <UpgradeButton
-                          planId={plan.plan_id}
-                          orgId={org.id}
-                          interval="year"
-                          label="Yearly — 2 months free"
-                        />
-                      ) : null}
-                    </div>
+                    <span className="text-xs text-nx-text-muted">Current plan</span>
+                  ) : plan.plan_id === "free" || !canManageBilling || !current.linked_to_nexora ? null : (
+                    <a
+                      href={current.manage_url}
+                      className="text-sm font-medium text-nx-link underline underline-offset-2"
+                    >
+                      Choose {plan.plan_id} in the Console
+                    </a>
                   )}
                 </td>
               ))}
@@ -159,8 +170,8 @@ export default async function DashboardBillingPage({
       </div>
 
       <p className="text-xs text-nx-text-muted max-w-prose">
-        Billed monthly or yearly through Stripe. Cancel any time with &ldquo;Manage or cancel&rdquo; &mdash;
-        you keep Pro until the end of the period you&rsquo;ve paid for.
+        Billed monthly or yearly in the NEXORA Console, with your other NEXORA products. Cancel there any time
+        &mdash; you keep Pro until the end of the period you&rsquo;ve paid for.
       </p>
     </div>
   );

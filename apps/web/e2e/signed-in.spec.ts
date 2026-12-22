@@ -62,7 +62,7 @@ test("S-IN-4 dashboard pages render for a free account", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Branding" })).toBeVisible();
   await page.goto("/dashboard/billing");
   await expect(page.getByRole("heading", { level: 1, name: "Billing" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: /pays for/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /plan$/ })).toBeVisible();
   await expectNoProblems(problems);
 });
 
@@ -175,16 +175,9 @@ test("S-IN-8 free plan: API keys and checkout fail politely", async ({ page }, t
   await expect(page.locator("main")).toContainText(/limit|plan|upgrade/i);
 
   await page.goto("/dashboard/billing");
-  await page.getByRole("button", { name: "Upgrade monthly" }).click();
-  // Stripe is not configured here: a readable error, never a blank page or a crash
-  await expect(page.locator("main")).toContainText(/couldn.t start checkout|not configured|error/i);
-  // The 500 from checkout is the API saying Stripe is not configured (a deliberate
-  // BILLING_PROVIDER_ERROR); what matters is that the page showed it readably, above.
-  await expectNoProblems(
-    problems.filter(
-      (p) => !p.startsWith("console: Failed to load resource") && !p.endsWith("/v1/billing/checkout"),
-    ),
-  );
+  // Plans are bought in the NEXORA Console: the page points there, it never starts a checkout itself.
+  await expect(page.locator("main")).toContainText(/NEXORA Console/);
+  await expectNoProblems(problems.filter((p) => !p.startsWith("console: Failed to load resource")));
 });
 
 test("S-IN-9 account deletion asks for the exact email and does nothing without it", async ({ page }, testInfo) => {

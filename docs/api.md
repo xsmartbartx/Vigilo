@@ -343,8 +343,8 @@ No auth. Reads the static in-memory `PLANS` dict.
 
 **Response `200`**: `[PlanResponse, ...]`, one entry per `vigilo_billing.PlanId`
 (`free`, `pro`): the entitlement fields plus `price_cents`,
-`price_cents_yearly` and `currency`, which are display prices. What a
-customer is charged is the Stripe Price behind the plan.
+`price_cents_yearly` and `currency`, which are display prices. Plans are sold
+in the NEXORA Console; Vigilo has no checkout of its own.
 
 ## Organisations, `X-Org-Id` and roles
 
@@ -373,51 +373,33 @@ organisation). A non-member always gets `404`, never `403`.
 | `GET /v1/orgs/{id}/audit` | admin | audit log: newest first, `cursor`, `action`, `limit` (1-100) |
 | `GET /v1/me/deletion-check`, `POST /v1/me/delete` | account | what blocks deleting my account / delete it (`{ "confirm_email": ... }`) |
 
-## `GET /v1/billing/summary` — what the organisation pays for
+## `GET /v1/billing/plan` — the active organisation's plan
 
-Owner or admin. One line per product (`vigilo`, `sentinel`, `cspm`, `gateway`,
-`neurawall`): plan, `active` or `free`, `interval`, display `amount_cents`,
-`current_period_end`, `cancel_at_period_end`, `can_purchase`; plus `totals`
-(`monthly_cents` and `yearly_cents`, never converted into each other). Only
-`vigilo` can be bought today.
+Any member. Vigilo has no billing of its own: plans are bought, changed and
+cancelled in the NEXORA Console (NEXORA's ADR-0021), and NEXORA Core tells
+Vigilo the result.
 
-## `POST /v1/billing/checkout` — start a Stripe checkout
+**Response `200`**: `{ "plan_id": "free" | "pro", "linked_to_nexora": bool,
+"complimentary": bool, "current_period_end": datetime | null, "manage_url": str }`.
+Only an organisation linked to a NEXORA (Clerk) organisation can have a paid
+plan; `manage_url` is the Console's billing page.
 
-Owner or admin of the active organisation.
+## `POST /v1/internal/org-plan` — NEXORA Core sets an organisation's plan
 
-**Request**: `{ "plan_id": "pro", "interval": "month" | "year", "product_slug": "vigilo" }`
-→ **`200`** `{ "checkout_url": "https://checkout.stripe.com/..." }`. The
-subscription belongs to the organisation: its id goes in the subscription
-metadata (`vigilo_org_id`) and the organisation's Stripe customer is reused if
-it has one. The plan only changes when the webhook below arrives.
+**No user auth.** Answers `404` until `NEXORA_SYNC_SECRET` is set. Signed by
+Core: `X-Nexora-Timestamp` (Unix seconds, five-minute window) and
+`X-Nexora-Signature = hex(HMAC-SHA256(secret, "<timestamp>.<raw body>"))`;
+`401` on failure. Body (at most 1 KB, extra keys ignored):
+`{ "clerk_org_id": "org_…", "plan_id": "free" | "pro", "as_of": int,
+"current_period_end": int | null, "complimentary": bool }`.
 
-**Errors**: `409` the organisation already has a plan (use the portal);
-`422` unknown or not-yet-purchasable product; `500` `BILLING_PROVIDER_ERROR`
-if Stripe is not configured or the plan has no price.
-
-## `POST /v1/billing/portal` — Stripe customer portal
-
-Owner or admin. Opens the active organisation's own subscription in Stripe's
-hosted portal (cancel, card, invoices). `404` if it has none.
-
-## `POST /v1/billing/webhook` — Stripe subscription events
-
-**No auth.** Stripe authenticates with the `Stripe-Signature` header
-(HMAC-SHA256 over the raw body, five-minute timestamp tolerance), verified
-before the body is parsed; `401` on failure.
-
-`customer.subscription.created`, `.updated` and `.deleted` are applied; any
-other event, a malformed payload, another product's subscription on the shared
-Stripe account, or an unknown organisation returns `200 {"status": "ignored"}`
-so Stripe does not retry. The organisation comes from the checkout metadata;
-subscriptions made before organisations fall back to the payer's personal
-organisation. Applying an event upserts the subscription (keyed by Stripe's
-subscription id, so replays are harmless), records `cancel_at_period_end`,
-remembers the Stripe customer, and writes an audit event. An event older than
-the last one applied to the same subscription returns `{"status": "stale"}`
-and changes nothing.
-
-**Response `200`**: `{ "status": "applied" | "ignored" | "stale" }`.
+**Response `200`**: `{ "status": "applied" | "ignored" | "stale" }`: `ignored`
+when no Vigilo organisation is linked to that Clerk organisation yet (the plan
+is remembered and applied when one is), `stale` when an update with a later
+`as_of` was already applied. The scanner worker also pulls every
+organisation's plan from Core hourly (`GET /v1/internal/entitlements/vigilo`,
+signed over `"<timestamp>.GET <path>"`); an organisation Core does not list
+drops to free.
 
 ---
 

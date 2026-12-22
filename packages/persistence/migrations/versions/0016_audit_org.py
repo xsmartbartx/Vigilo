@@ -26,9 +26,7 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     op.add_column("audit_events", sa.Column("org_id", sa.Uuid(), nullable=True))
-    op.create_index(
-        "ix_audit_events_org_id_occurred_at", "audit_events", ["org_id", "occurred_at"]
-    )
+    op.create_index("ix_audit_events_org_id_occurred_at", "audit_events", ["org_id", "occurred_at"])
 
 
 def downgrade() -> None:

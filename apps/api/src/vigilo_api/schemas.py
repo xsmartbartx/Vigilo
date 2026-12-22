@@ -58,8 +58,8 @@ class EntitlementsResponse(BaseModel):
 
 
 class PlanResponse(BaseModel):
-    """`EntitlementsResponse`'s fields plus the plan's display price. The
-    amount actually charged is the Stripe Price behind the plan."""
+    """`EntitlementsResponse`'s fields plus the plan's display price, as sold in the
+    NEXORA Console."""
 
     plan_id: str
     targets_limit: int | None
@@ -87,51 +87,17 @@ class AccountResponse(BaseModel):
     entitlements: EntitlementsResponse
 
 
-class CheckoutRequest(BaseModel):
-    plan_id: str
-    product_slug: str = "vigilo"
-    interval: Literal["month", "year"] = "month"
+class OrgPlanResponse(BaseModel):
+    """The active organisation's Vigilo plan. Plans are bought in the NEXORA Console
+    (`manage_url`); NEXORA Core tells Vigilo the result."""
 
-
-class BillingProductLine(BaseModel):
-    product_slug: str
-    product_name: str
     plan_id: str
-    status: Literal["active", "free"]
-    interval: Literal["month", "year"] | None = None
-    # Display price of the plan in the smallest currency unit; what Stripe
-    # charges is the Stripe Price behind it.
-    amount_cents: int
-    currency: str = "usd"
+    # Only an organisation linked to a NEXORA organisation can be billed.
+    linked_to_nexora: bool
+    # Granted by NEXORA without payment.
+    complimentary: bool = False
     current_period_end: datetime | None = None
-    # A cancellation has been requested; access continues to the date above.
-    cancel_at_period_end: bool = False
-    # Whether this product can be bought here today.
-    can_purchase: bool
-
-
-class BillingTotals(BaseModel):
-    """Recurring charges per cadence. Monthly and yearly are not converted into
-    each other: the customer is billed on each cadence separately."""
-
-    monthly_cents: int
-    yearly_cents: int
-    currency: str = "usd"
-
-
-class BillingSummaryResponse(BaseModel):
-    org_id: uuid.UUID
-    org_name: str
-    products: list[BillingProductLine]
-    totals: BillingTotals
-
-
-class CheckoutResponse(BaseModel):
-    checkout_url: str
-
-
-class PortalResponse(BaseModel):
-    portal_url: str
+    manage_url: str
 
 
 class TargetCreate(BaseModel):

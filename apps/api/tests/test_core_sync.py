@@ -166,13 +166,156 @@ async def test_the_same_update_twice_is_harmless(client, secret):
     assert await _plan(org_id) == "pro"
 
 
-async def test_a_core_billed_organisation_is_sent_to_the_console_not_the_stripe_portal(
-    client, secret
+async def test_an_update_older_than_the_last_applied_one_is_ignored(client, secret):
+    org_id = await _linked_org(client)
+    now = int(time.time())
+    raw, headers = _signed({"clerk_org_id": CLERK_ORG, "plan_id": "pro", "as_of": now})
+    assert (await client.post("/v1/internal/org-plan", content=raw, headers=headers)).json() == {
+        "status": "applied"
+    }
+    raw, headers = _signed({"clerk_org_id": CLERK_ORG, "plan_id": "free", "as_of": now - 60})
+    assert (await client.post("/v1/internal/org-plan", content=raw, headers=headers)).json() == {
+        "status": "stale"
+    }
+    assert await _plan(org_id) == "pro"
+
+
+async def test_core_extras_are_accepted_and_validated(client, secret):
+    await _linked_org(client)
+    body = {
+        "clerk_org_id": CLERK_ORG,
+        "product": "vigilo",
+        "plan_id": "pro",
+        "as_of": int(time.time()),
+        "current_period_end": 1_900_000_000,
+        "complimentary": True,
+    }
+    raw, headers = _signed(body)
+    assert (await client.post("/v1/internal/org-plan", content=raw, headers=headers)).json() == {
+        "status": "applied"
+    }
+    for bad in ({"as_of": "soon"}, {"current_period_end": -1}, {"complimentary": "yes"}):
+        raw, headers = _signed({**body, **bad})
+        assert (
+            await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+        ).status_code == 400
+
+
+async def test_the_hourly_pull_applies_cores_list_and_frees_everyone_else(client, monkeypatch):
+    import httpx
+
+    from vigilo_integrations.nexora import PULL_PATH, sign_pull
+    from vigilo_scanner.jobs import sync_core_plans_job
+
+    org_id = await _linked_org(client)
+    other = "org_2otherorgabcdefg"
+    async with session_scope() as session:
+        from vigilo_identity.repository import set_org_plan_from_core
+
+        await set_org_plan_from_core(session, other, "pro", as_of=1)
+
+    monkeypatch.setenv("NEXORA_SYNC_SECRET", SECRET)
+    monkeypatch.setenv("NEXORA_API_URL", "https://core.test")
+    config.cache_clear()
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["ts"] = request.headers["X-Nexora-Timestamp"]
+        seen["sig"] = request.headers["X-Nexora-Signature"]
+        return httpx.Response(
+            200,
+            json={
+                "entitlements": [
+                    {
+                        "org_id": CLERK_ORG,
+                        "product": "vigilo",
+                        "plan_id": "pro",
+                        "current_period_end": None,
+                        "complimentary": True,
+                        "limits": {},
+                    }
+                ]
+            },
+        )
+
+    await sync_core_plans_job({}, transport=httpx.MockTransport(handler))
+    config.cache_clear()
+    assert seen["url"] == f"https://core.test{PULL_PATH}"
+    assert seen["sig"] == sign_pull(SECRET, int(seen["ts"]))
+    assert await _plan(org_id) == "pro"
+    async with session_scope() as session:
+        from vigilo_identity.orm import CoreOrgPlanRow
+
+        assert (await session.get(CoreOrgPlanRow, other)).plan_id == "free"
+
+
+async def _pull(monkeypatch, entitlements: list) -> None:
+    import httpx
+
+    from vigilo_scanner.jobs import sync_core_plans_job
+
+    monkeypatch.setenv("NEXORA_SYNC_SECRET", SECRET)
+    config.cache_clear()
+    answer = httpx.Response(200, json={"entitlements": entitlements})
+    await sync_core_plans_job({}, transport=httpx.MockTransport(lambda r: answer))
+
+
+@pytest.mark.parametrize(
+    "entitlements", [[None], [{"plan_id": "pro"}], [{"org_id": CLERK_ORG, "plan_id": "galaxy"}]]
+)
+async def test_an_unreadable_entry_frees_nobody(client, secret, monkeypatch, entitlements):
+    org_id = await _linked_org(client)
+    body = {"clerk_org_id": CLERK_ORG, "plan_id": "pro", "as_of": int(time.time()) - 60}
+    raw, headers = _signed(body)
+    await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    await _pull(monkeypatch, entitlements)
+    assert await _plan(org_id) == "pro"
+
+
+async def test_a_late_update_older_than_the_pull_does_not_bring_a_plan_back(
+    client, secret, monkeypatch
 ):
     org_id = await _linked_org(client)
-    raw, headers = _signed({"clerk_org_id": CLERK_ORG, "plan_id": "pro"})
-    await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    for plan, age in (("free", 120), ("pro", 60)):
+        if plan == "pro":
+            await _pull(monkeypatch, [])
+        body = {"clerk_org_id": CLERK_ORG, "plan_id": plan, "as_of": int(time.time()) - age}
+        raw, headers = _signed(body)
+        resp = await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    assert resp.json() == {"status": "stale"}
+    assert await _plan(org_id) is None
 
-    resp = await client.post("/v1/billing/portal", headers={"X-Org-Id": org_id})
-    assert resp.status_code == 409
-    assert "NEXORA Console" in resp.json()["detail"]
+
+async def test_core_replaces_a_subscription_vigilo_sold_itself(client, secret):
+    import uuid
+
+    from vigilo_identity.repository import upsert_subscription
+
+    org_id = await _linked_org(client)
+    async with session_scope() as session:
+        owner = await get_or_create_account(session, email="owner@example.com", clerk_user_id="u1")
+        await upsert_subscription(
+            session, owner.id, "pro", "active", "stripe", "sub_old", None, org_id=uuid.UUID(org_id)
+        )
+    assert await _plan(org_id) == "pro"
+    raw, headers = _signed({"clerk_org_id": CLERK_ORG, "plan_id": "free"})
+    await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    assert await _plan(org_id) is None
+
+
+async def test_a_failed_pull_changes_nothing(client, monkeypatch):
+    import httpx
+
+    from vigilo_scanner.jobs import sync_core_plans_job
+
+    org_id = await _linked_org(client)
+    raw, headers = _signed({"clerk_org_id": CLERK_ORG, "plan_id": "pro"})
+    monkeypatch.setenv("NEXORA_SYNC_SECRET", SECRET)
+    config.cache_clear()
+    await client.post("/v1/internal/org-plan", content=raw, headers=headers)
+    await sync_core_plans_job(
+        {}, transport=httpx.MockTransport(lambda r: httpx.Response(503, json={}))
+    )
+    config.cache_clear()
+    assert await _plan(org_id) == "pro"

@@ -27,7 +27,12 @@ def _detected(kind: str, path: str = "/hit") -> DetectedPath:
 
 
 def test_wellknown_checks_are_inconclusive_without_wellknown_evidence():
-    for check in (exp.CHECK_SECURITY_TXT_PRESENT, exp.CHECK_ROBOTS_TXT_PRESENT, exp.CHECK_SITEMAP_PRESENT, exp.CHECK_MANIFEST_PRESENT):
+    for check in (
+        exp.CHECK_SECURITY_TXT_PRESENT,
+        exp.CHECK_ROBOTS_TXT_PRESENT,
+        exp.CHECK_SITEMAP_PRESENT,
+        exp.CHECK_MANIFEST_PRESENT,
+    ):
         result = check.evaluate(_bundle())
         assert result.verdict == Verdict.INCONCLUSIVE, check.manifest.check_id
 
@@ -56,17 +61,39 @@ def test_robots_txt_present_never_fails():
 
 
 def test_sitemap_present_never_fails():
-    assert exp.CHECK_SITEMAP_PRESENT.evaluate(_bundle(WellKnownObservation(sitemap_present=True))).verdict == Verdict.PASSED
-    assert exp.CHECK_SITEMAP_PRESENT.evaluate(_bundle(WellKnownObservation(sitemap_present=False))).verdict == Verdict.PASSED
+    assert (
+        exp.CHECK_SITEMAP_PRESENT.evaluate(
+            _bundle(WellKnownObservation(sitemap_present=True))
+        ).verdict
+        == Verdict.PASSED
+    )
+    assert (
+        exp.CHECK_SITEMAP_PRESENT.evaluate(
+            _bundle(WellKnownObservation(sitemap_present=False))
+        ).verdict
+        == Verdict.PASSED
+    )
 
 
 def test_manifest_present_never_fails():
-    assert exp.CHECK_MANIFEST_PRESENT.evaluate(_bundle(WellKnownObservation(manifest_present=True))).verdict == Verdict.PASSED
-    assert exp.CHECK_MANIFEST_PRESENT.evaluate(_bundle(WellKnownObservation(manifest_present=False))).verdict == Verdict.PASSED
+    assert (
+        exp.CHECK_MANIFEST_PRESENT.evaluate(
+            _bundle(WellKnownObservation(manifest_present=True))
+        ).verdict
+        == Verdict.PASSED
+    )
+    assert (
+        exp.CHECK_MANIFEST_PRESENT.evaluate(
+            _bundle(WellKnownObservation(manifest_present=False))
+        ).verdict
+        == Verdict.PASSED
+    )
 
 
 def test_no_verbose_error_page():
-    clean = HttpObservation(url="https://example.com/", status_code=200, body_excerpt="<html>Hello</html>")
+    clean = HttpObservation(
+        url="https://example.com/", status_code=200, body_excerpt="<html>Hello</html>"
+    )
     django_leak = HttpObservation(
         url="https://example.com/",
         status_code=500,
@@ -79,8 +106,14 @@ def test_no_verbose_error_page():
     )
 
     assert exp.CHECK_NO_VERBOSE_ERROR_PAGE.evaluate(_bundle(http=clean)).verdict == Verdict.PASSED
-    assert exp.CHECK_NO_VERBOSE_ERROR_PAGE.evaluate(_bundle(http=django_leak)).verdict == Verdict.FAILED
-    assert exp.CHECK_NO_VERBOSE_ERROR_PAGE.evaluate(_bundle(http=python_leak)).verdict == Verdict.FAILED
+    assert (
+        exp.CHECK_NO_VERBOSE_ERROR_PAGE.evaluate(_bundle(http=django_leak)).verdict
+        == Verdict.FAILED
+    )
+    assert (
+        exp.CHECK_NO_VERBOSE_ERROR_PAGE.evaluate(_bundle(http=python_leak)).verdict
+        == Verdict.FAILED
+    )
 
 
 _ACTIVE_TIER_CHECKS = [

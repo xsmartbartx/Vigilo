@@ -27,6 +27,7 @@ from sqlalchemy import (
     Index,
     String,
     UniqueConstraint,
+    false,
     func,
     text,
 )
@@ -128,9 +129,7 @@ class OrganizationRow(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     clerk_org_id: Mapped[str | None] = mapped_column(String(128), unique=True, default=None)
     # The Stripe customer this organisation pays as: one per organisation.
-    billing_customer_id: Mapped[str | None] = mapped_column(
-        String(64), unique=True, default=None
-    )
+    billing_customer_id: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
     name: Mapped[str] = mapped_column(String(200))
     slug: Mapped[str] = mapped_column(String(48), unique=True)
     is_personal: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
@@ -227,6 +226,12 @@ class CoreOrgPlanRow(Base):
 
     clerk_org_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     plan_id: Mapped[str] = mapped_column(String(32))
+    # Core's time for this plan (Unix seconds): an update older than the stored one is ignored.
+    as_of: Mapped[int] = mapped_column(BigInteger, server_default="0")
+    complimentary: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

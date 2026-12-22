@@ -16,10 +16,12 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from vigilo_billing import entitlements
+from vigilo_core.config import config
 from vigilo_core.logging import LogEvent, log
 from vigilo_core.logging import Severity as LogSeverity
 from vigilo_core.models import Tier
-from vigilo_identity.repository import get_account_by_id
+from vigilo_identity.repository import apply_core_plan_list, get_account_by_id
+from vigilo_integrations.nexora import CorePullError, fetch_core_plans
 from vigilo_monitoring import (
     Monitor,
     compute_next_run_at,
@@ -319,3 +321,55 @@ async def record_scan_failed_alert_job(ctx: dict[str, Any], scan_job_id: str, re
     if result.delivered:
         async with session_scope() as session:
             await mark_alert_sent(session, alert_id, datetime.now(UTC))
+
+
+_PLAN_IDS = {"free", "pro"}
+
+
+async def sync_core_plans_job(ctx: dict[str, Any], *, transport: Any = None) -> None:
+    """Hourly: pull every organisation's plan from NEXORA Core, which owns billing, so a
+    push missed while Vigilo was down heals by itself. Off while NEXORA_SYNC_SECRET is
+    unset. An organisation Core does not list drops to free."""
+    cfg = config()
+    if not cfg.nexora_sync_secret:
+        return
+    as_of = int(datetime.now(UTC).timestamp())
+    try:
+        entries = await fetch_core_plans(
+            cfg.nexora_sync_secret, cfg.nexora_api_url, now=as_of, transport=transport
+        )
+    except CorePullError as exc:
+        log(
+            LogEvent(
+                event="billing.core_pull_failed",
+                severity=LogSeverity.ERROR,
+                module=_MODULE,
+                context={"reason": str(exc)},
+            )
+        )
+        return
+    plans: list[tuple[str, str, bool, datetime | None]] = []
+    unknown: set[str] = set()
+    for e in entries:
+        org_id, plan_id, period_end = e.get("org_id"), e.get("plan_id"), e.get("current_period_end")
+        if plan_id not in _PLAN_IDS:  # a plan this version does not know: keep the current one
+            unknown.add(org_id)
+            continue
+        plans.append(
+            (
+                org_id,
+                plan_id,
+                e.get("complimentary") is True,
+                datetime.fromtimestamp(period_end, UTC) if isinstance(period_end, int) else None,
+            )
+        )
+    async with session_scope() as session:
+        applied, freed = await apply_core_plan_list(session, plans, as_of, keep=unknown)
+    log(
+        LogEvent(
+            event="billing.core_pull_completed",
+            severity=LogSeverity.INFO,
+            module=_MODULE,
+            context={"applied": applied, "freed": freed},
+        )
+    )

@@ -7,7 +7,10 @@ from vigilo_core.models import Verdict
 
 def _bundle(http: HttpObservation | None) -> EvidenceBundle:
     return EvidenceBundle(
-        bundle_id="test", target_origin="https://example.com", captured_at=datetime.now(UTC), http=http
+        bundle_id="test",
+        target_origin="https://example.com",
+        captured_at=datetime.now(UTC),
+        http=http,
     )
 
 
@@ -40,21 +43,32 @@ def test_privacy_policy_missing():
 
 
 def test_terms_linked():
-    assert _v(leg.CHECK_TERMS_LINKED, _http('<a href="/terms-of-service">Terms</a>')) == Verdict.PASSED
+    assert (
+        _v(leg.CHECK_TERMS_LINKED, _http('<a href="/terms-of-service">Terms</a>')) == Verdict.PASSED
+    )
     assert _v(leg.CHECK_TERMS_LINKED, _http('<a href="/x">x</a>')) == Verdict.FAILED
 
 
 def test_cookie_policy_linked():
-    assert _v(leg.CHECK_COOKIE_POLICY_LINKED, _http('<a href="/cookies">Cookie Policy</a>')) == Verdict.PASSED
+    assert (
+        _v(leg.CHECK_COOKIE_POLICY_LINKED, _http('<a href="/cookies">Cookie Policy</a>'))
+        == Verdict.PASSED
+    )
     assert _v(leg.CHECK_COOKIE_POLICY_LINKED, _http('<a href="/x">x</a>')) == Verdict.FAILED
 
 
 def test_contact_info_via_mailto():
-    assert _v(leg.CHECK_CONTACT_INFO_PRESENT, _http('<a href="mailto:hi@example.com">Email us</a>')) == Verdict.PASSED
+    assert (
+        _v(leg.CHECK_CONTACT_INFO_PRESENT, _http('<a href="mailto:hi@example.com">Email us</a>'))
+        == Verdict.PASSED
+    )
 
 
 def test_contact_info_via_link_text():
-    assert _v(leg.CHECK_CONTACT_INFO_PRESENT, _http('<a href="/reach-us">Contact</a>')) == Verdict.PASSED
+    assert (
+        _v(leg.CHECK_CONTACT_INFO_PRESENT, _http('<a href="/reach-us">Contact</a>'))
+        == Verdict.PASSED
+    )
 
 
 def test_contact_info_missing():

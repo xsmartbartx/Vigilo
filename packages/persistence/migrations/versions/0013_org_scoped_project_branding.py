@@ -30,7 +30,9 @@ def upgrade() -> None:
         op.f("ix_branding_profiles_account_id"), "branding_profiles", ["account_id"], unique=False
     )
     op.drop_index(op.f("ix_branding_profiles_org_id"), table_name="branding_profiles")
-    op.create_index(op.f("ix_branding_profiles_org_id"), "branding_profiles", ["org_id"], unique=True)
+    op.create_index(
+        op.f("ix_branding_profiles_org_id"), "branding_profiles", ["org_id"], unique=True
+    )
 
 
 def downgrade() -> None:
