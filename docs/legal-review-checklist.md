@@ -33,7 +33,7 @@ the EEA, a transfer mechanism (SCCs or an adequacy decision):
 | Clerk | email, sign-in identity, organisation membership | United States |
 | Stripe | email, plan, payment details (card data never reaches Vigilo) | United States / EU |
 | Anthropic | redacted finding summaries to write remediation text | United States |
-| Postmark | invitation and notification emails (not yet enabled) | United States |
+| Postmark | invitations, scan results and monitoring alerts: the recipient's address and the message | United States |
 | Sentry (optional) | error reports, only if `SENTRY_DSN` is set | per configuration |
 - [ ] Privacy policy lists every processor above (Stripe and Postmark are named; Anthropic is
       still only "an LLM provider").

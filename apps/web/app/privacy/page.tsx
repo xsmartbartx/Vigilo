@@ -39,9 +39,10 @@ export default function PrivacyPolicyPage() {
           <ul className="list-disc pl-6 space-y-1">
             <li>
               <strong>Email address</strong> — required to submit a scan or
-              create an account, used to identify your account. Scan results
-              are shown in the report on screen; we do not currently email
-              them.
+              create an account, used to identify your account and to email you
+              scan results and monitoring alerts. A scan result email
+              contains the address of the site, its score and the titles of
+              the top findings.
             </li>
             <li>
               <strong>Account and authentication data</strong> — if you sign
@@ -54,13 +55,15 @@ export default function PrivacyPolicyPage() {
               to scan, and the reports we generate from those scans.
             </li>
             <li>
-              <strong>Billing information</strong> — if you subscribe to a
-              paid plan, payment details are collected and processed
-              directly by our payment provider, Stripe. We never receive
-              your card details. We store your plan and subscription status,
-              the Stripe customer and subscription identifiers, the billing
-              interval (monthly or yearly), the end of the current billing
-              period, and whether you have asked to cancel.
+              <strong>Billing information</strong> — paid plans are bought in
+              the NEXORA Console. Payment details are collected and processed
+              directly by the payment provider, Stripe. We never receive
+              your card details. {brand.name} stores the plan of your
+              organisation, whether it is active, the end of the paid period
+              and whether the plan is complimentary. A subscription bought in {brand.name} before
+              billing moved to NEXORA also keeps its Stripe customer and
+              subscription identifiers, its billing interval and whether you
+              asked to cancel.
             </li>
             <li>
               <strong>Operational logs</strong> — standard request logs and
@@ -98,10 +101,11 @@ export default function PrivacyPolicyPage() {
           <p>
             When an organisation owner or admin invites someone, we store the
             invited email address, the role offered and the inviter until the
-            invitation is accepted, withdrawn or replaced. We do not currently
-            email invitations: the person who invited you passes you a link.
-            If you were not expecting one, ignore it: nothing happens unless
-            you accept.
+            invitation is accepted, withdrawn or replaced. We email you the
+            invitation, with the name of the organisation and the address of
+            the person who invited you. They can also pass you the link
+            themselves. If you were not expecting one, ignore it: nothing
+            happens unless you accept.
           </p>
         </section>
 
@@ -110,13 +114,12 @@ export default function PrivacyPolicyPage() {
           <p>
             We use a small number of subprocessors to run the service:
             our cloud hosting and database provider, our authentication
-            provider (Clerk), our payment provider (Stripe), and
-            an LLM provider used to generate plain-language remediation
-            guidance for findings. Data sent to the LLM provider is limited
+            provider (Clerk), our payment provider (Stripe), our email
+            provider (Postmark), and an LLM provider used to generate
+            plain-language remediation guidance for findings. Data sent to the LLM provider is limited
             to already-redacted finding summaries — never raw evidence or
-            account credentials. We do not currently use an email provider; if
-            that changes we will update this policy before sending any email.
-            We do not sell your data.
+            account credentials. Postmark receives the recipient&apos;s address
+            and the message. We do not sell your data.
           </p>
         </section>
 
