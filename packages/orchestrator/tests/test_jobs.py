@@ -432,3 +432,39 @@ async def test_generate_remediations_job_is_a_noop_with_no_failed_findings(db_sc
 
 async def test_generate_remediations_job_is_a_noop_for_an_unknown_scan_job_id(db_schema):
     await jobs.generate_remediations_job({}, "00000000-0000-0000-0000-000000000000")  # no raise
+
+
+def test_report_email_lists_the_five_most_severe_findings_in_order():
+    severities = [
+        Severity.INFO,
+        Severity.LOW,
+        Severity.MEDIUM,
+        Severity.LOW,
+        Severity.HIGH,
+        Severity.MEDIUM,
+        Severity.CRITICAL,
+    ]
+    findings = [
+        Finding(
+            check_id=f"VG-TST-{i:03d}",
+            title=f"finding {i}",
+            verdict=Verdict.FAILED,
+            severity=severity,
+            confidence=Confidence.CONFIRMED,
+            summary="",
+            fingerprint=f"fp{i}",
+        )
+        for i, severity in enumerate(severities)
+    ]
+    score = Score(value=40.0, grade="F", registry_version="0.1", counts_by_severity={})
+
+    _subject, body = jobs._render_report_email("https://example.com", score, findings)
+
+    listed = [line for line in body.splitlines() if line.startswith("<li>")]
+    assert listed == [
+        "<li>[CRITICAL] finding 6</li>",
+        "<li>[HIGH] finding 4</li>",
+        "<li>[MEDIUM] finding 2</li>",
+        "<li>[MEDIUM] finding 5</li>",
+        "<li>[LOW] finding 1</li>",
+    ]

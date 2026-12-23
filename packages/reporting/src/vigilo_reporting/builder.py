@@ -37,7 +37,8 @@ _VERDICT_ORDER = {"failed": 0, "passed": 1, "inconclusive": 2, "not_applicable":
 _SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4, "passed": 5}
 
 
-def _sort_key(finding: Finding) -> tuple[int, int, str]:
+def finding_sort_key(finding: Finding) -> tuple[int, int, str]:
+    """Failed first, then most severe first. The report and the report email share this order."""
     return (
         _VERDICT_ORDER.get(finding.verdict.value, 99),
         _SEVERITY_ORDER.get(finding.severity.value, 99),
@@ -107,7 +108,7 @@ def build_report(
     remediations = remediations_by_check_id or {}
     suppressed = suppressed_fingerprints or frozenset()
     stack_keys = stack or []
-    ordered = sorted(findings, key=_sort_key)
+    ordered = sorted(findings, key=finding_sort_key)
     report_findings = [
         _to_report_finding(
             finding,
