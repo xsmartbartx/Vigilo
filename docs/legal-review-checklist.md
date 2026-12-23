@@ -35,8 +35,8 @@ the EEA, a transfer mechanism (SCCs or an adequacy decision):
 | Anthropic | redacted finding summaries to write remediation text | United States |
 | Postmark | invitations, scan results and monitoring alerts: the recipient's address and the message | United States |
 | Sentry (optional) | error reports, only if `SENTRY_DSN` is set | per configuration |
-- [ ] Privacy policy lists every processor above (Stripe, Anthropic and Postmark are only named
-      generically today).
+- [ ] Privacy policy lists every processor above (Stripe and Postmark are named; Anthropic is
+      still only "an LLM provider").
 - [ ] Retention: scan evidence is deleted after 90 days; reports and scores are kept while the account
       exists; backups are kept 14 days on the server.
 - [ ] A data-processing agreement for customers who scan on behalf of their company.

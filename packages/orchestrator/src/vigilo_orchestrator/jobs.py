@@ -45,6 +45,7 @@ from vigilo_project.repository import (
     get_target,
     mark_proof_verified,
 )
+from vigilo_reporting.builder import finding_sort_key
 from vigilo_reporting.context import stack_from_signals
 from vigilo_reporting.errors import PdfRenderError
 from vigilo_reporting.pdf import render_pdf
@@ -85,7 +86,7 @@ def _render_report_email(
     target_origin: str, result: Score, findings: list[Finding]
 ) -> tuple[str, str]:
     failed = [f for f in findings if f.verdict == Verdict.FAILED]
-    top = sorted(failed, key=lambda f: f.severity.value)[:5]
+    top = sorted(failed, key=finding_sort_key)[:5]
 
     lines = [f"<h2>Vigilo scan report: {target_origin}</h2>"]
     lines.append(f"<p><strong>Score: {result.value:.0f} (grade {result.grade})</strong></p>")

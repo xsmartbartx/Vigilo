@@ -82,7 +82,7 @@ Each step names its guide. Stop at the first failure.
 2. **DNS at Squarespace**: A records `app` and `vigilo-api` to `92.5.69.99` (`dns.md`). Check with `dig +short A vigilo.onenexora.com`. *`app` resolves as of 2026-10-09; `vigilo-api` already answers but with something else (see dns.md).*
 3. **Mailboxes** in Google Workspace: `support@`, `abuse@`, `security@onenexora.com` (the `scans@` sender is only needed once Postmark is on).
 4. **Clerk production instance** and its DNS records (`clerk-production.md`). Verify goes green.
-5. ~~**Postmark**~~ **skipped by the owner (2026-10-09).** Leave `POSTMARK_SERVER_TOKEN` empty. The app runs without it: invitation, monitoring-alert and scan-report emails are not sent and each caller handles that without an error page (invitations report `email_status` as `not_configured`; the invite link is still returned and can be shared by hand). Revisit with `postmark-setup.md` when email matters.
+5. **Postmark**: first skipped by the owner (2026-10-09), set up later: see "Email through Postmark" below for the token, the sender address and the rollback. The app also runs without a token: invitation, monitoring-alert and scan-report emails are then not sent and each caller handles that without an error page (invitations report `email_status` as `not_configured`; the invite link is still returned and can be shared by hand).
 6. **Server**: pull the repo, copy `.env.production.example` to `.env`, fill it in. Set `COMPOSE_FILE=docker-compose.self-host.yml:docker-compose.external-proxy.yml`, strong `POSTGRES_PASSWORD` and `OBJECT_STORE_SECRET_KEY`, and the Stripe/Clerk/Postmark values.
 7. **First start**: `docker compose up -d --build`, then `./scripts/deploy.sh` (runs the migrations).
 8. **Existing Caddy**: add the two site blocks from `Caddyfile.external-proxy.example`, `caddy validate`, reload.
@@ -147,4 +147,4 @@ Prerequisites (done in the Postmark and Squarespace dashboards, by the account o
 
 It writes `POSTMARK_SERVER_TOKEN` and `MAIL_FROM_ADDRESS` to `/opt/vigilo/.env` (backup `.env.bak-pre-postmark-*`, atomic), recreates `api` (invitations) and `scanner` (alert notifications), and sends a test message to `support@onenexora.com`. Rollback: restore the backup file and recreate the two services; with no token set the app degrades to "email not sent". A new Postmark account may only send to its own domain until Postmark approves it for general sending.
 
-Whenever email is turned on or off, the trust and privacy pages must be changed to match.
+Whenever email is turned on, turned off or moved to another provider, the trust and privacy pages must be changed to match, and the changed pages must be live before email is turned on.
