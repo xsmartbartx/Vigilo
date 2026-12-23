@@ -50,7 +50,7 @@ const sections: { title: string; points: string[] }[] = [
   {
     title: "Subprocessors",
     points: [
-      "Cloud hosting and database, email delivery, authentication (Clerk), billing (merchant of record) and an LLM provider. The Privacy Policy describes what each receives.",
+      "Cloud hosting and database, authentication (Clerk), payments (Stripe) and an LLM provider. We do not currently use an email provider. The Privacy Policy describes how each is used.",
     ],
   },
 ];

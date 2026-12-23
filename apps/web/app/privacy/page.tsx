@@ -54,13 +54,15 @@ export default function PrivacyPolicyPage() {
               to scan, and the reports we generate from those scans.
             </li>
             <li>
-              <strong>Billing information</strong> — if you subscribe to a
-              paid plan, payment details are collected and processed
-              directly by our payment provider, Stripe. We never receive
-              your card details. We store your plan and subscription status,
-              the Stripe customer and subscription identifiers, the billing
-              interval (monthly or yearly), the end of the current billing
-              period, and whether you have asked to cancel.
+              <strong>Billing information</strong> — paid plans are bought in
+              the NEXORA Console. Payment details are collected and processed
+              directly by the payment provider, Stripe. We never receive
+              your card details. {brand.name} stores the plan of your
+              organisation, whether it is active, the end of the paid period
+              and whether the plan is complimentary. A subscription bought in {brand.name} before
+              billing moved to NEXORA also keeps its Stripe customer and
+              subscription identifiers, its billing interval and whether you
+              asked to cancel.
             </li>
             <li>
               <strong>Operational logs</strong> — standard request logs and
