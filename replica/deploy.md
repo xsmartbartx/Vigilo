@@ -147,4 +147,4 @@ Prerequisites (done in the Postmark and Squarespace dashboards, by the account o
 
 It writes `POSTMARK_SERVER_TOKEN` and `MAIL_FROM_ADDRESS` to `/opt/vigilo/.env` (backup `.env.bak-pre-postmark-*`, atomic), recreates `api` (invitations) and `scanner` (alert notifications), and sends a test message to `support@onenexora.com`. Rollback: restore the backup file and recreate the two services; with no token set the app degrades to "email not sent". A new Postmark account may only send to its own domain until Postmark approves it for general sending.
 
-Whenever email is turned on or off, the trust and privacy pages must be changed to match.
+Whenever email is turned on, turned off or moved to another provider, the trust and privacy pages must be changed to match.

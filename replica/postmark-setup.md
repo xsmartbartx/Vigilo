@@ -7,8 +7,8 @@ marketing mail.
 
 You do the account steps; I never enter tokens.
 
-Whenever email is turned on or off, the trust and privacy pages (`apps/web/app/trust/page.tsx`,
-`apps/web/app/privacy/page.tsx`) must be changed to match.
+Whenever email is turned on, turned off or moved to another provider, the trust and privacy pages
+(`apps/web/app/trust/page.tsx`, `apps/web/app/privacy/page.tsx`) must be changed to match.
 
 ## 1. Account and server
 
