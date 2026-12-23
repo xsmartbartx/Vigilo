@@ -7,6 +7,9 @@ marketing mail.
 
 You do the account steps; I never enter tokens.
 
+Whenever email is turned on or off, the trust and privacy pages (`apps/web/app/trust/page.tsx`,
+`apps/web/app/privacy/page.tsx`) must be changed to match.
+
 ## 1. Account and server
 
 1. Create a Postmark account and a **Server** named for production (for example `vigilo-production`).
